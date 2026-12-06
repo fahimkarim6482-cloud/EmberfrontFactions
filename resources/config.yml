@@ -1,5 +1,7 @@
 # Emberfront Factions SMP settings
 server-name: "EMBERFRONT"
+season:
+  name: "Season 1"
 scoreboard:
   enabled: true
 economy:
