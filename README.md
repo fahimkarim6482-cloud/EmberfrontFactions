@@ -12,16 +12,16 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 
 1. Copy this plugin folder into the server's `plugins` folder when using DevTools, or package `plugin.yml`, `resources/config.yml`, and `src/` into a `.phar` with a PocketMine-MP compatible plugin packager.
 2. Start the server once to create `plugin_data/EmberfrontFactions/config.yml` and its SQLite database.
-3. In game, use `/setspawn` to save the lobby location and `/setarena` to save the arena destination.
+3. In game, use `/setspawn` to save the lobby location and `/setarena` to save the arena destination. Players can open the Bedrock menu with `/menu`; the faction hub includes a guided create form.
 4. Add staff ranks with `/setrank <online-player> helper|moderator|admin|owner`.
 
 ## Commands
 
-- Factions: `/f create`, `/f invite`, `/f accept`, `/f kick`, `/f leave`, `/f disband`, `/f promote`, `/f leader`, `/f claim`, `/f unclaim`, `/f unclaimall`, `/f sethome`, `/f home`, `/f map` (show nearby claims), `/f chat` (toggle faction-only chat), `/f ally`, `/f enemy`, `/f neutral`, `/f info`, `/f top`.
+- Factions: `/f create [name]` (opens a Bedrock form when the name is omitted), `/f invite`, `/f accept`, `/f kick`, `/f leave`, `/f disband`, `/f promote`, `/f leader`, `/f claim`, `/f unclaim`, `/f unclaimall`, `/f sethome`, `/f home`, `/f map` (show nearby claims), `/f chat` (toggle faction-only chat), `/f ally`, `/f enemy`, `/f neutral`, `/f info [faction]` (shows your own faction when omitted), `/f top`.
 - Travel: `/spawn`, `/setspawn`, `/arena`, `/setarena`.
 - Economy and profile: `/balance`, `/pay`, `/daily`, `/shop`, `/buy bread|iron_ingot|gold_ingot [count]`, `/sell` while holding a supported crop or ingot, `/ah` (Bedrock browse and buy form), `/ah sell <price>`, `/ah buy <id>`, `/ah cancel <id>`, `/baltop`, `/killtop`, `/stats` (Bedrock player profile), `/stats <online-player>`.
 - Seasons: `/season top`; staff with `emberfront.admin.season` can start a fresh season with `/season reset <new name>`. This resets seasonal PvP stats while keeping lifetime stats.
-- Progress and rewards: `/stats [online-player]`, `/mission`, `/mission claim`, `/crate`.
+- Progress and rewards: `/mission`, `/mission claim`, `/crate`.
 - Staff: `/setrank`, `/keygive <online-player> [count]`, `/ban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/kick`, `/freeze`, `/unfreeze`, `/stafflogs [1-20]`, `/announce`.
 - Help: `/menu`, `/f help`.
 
