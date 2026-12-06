@@ -91,6 +91,10 @@ commands:
   announce:
     description: Send a server announcement.
     permission: emberfront.admin.announce
+  stafflogs:
+    description: View recent staff and server audit entries.
+    usage: "/stafflogs [1-20]"
+    permission: emberfront.staff.logs
 permissions:
   emberfront.command.f:
     description: Use faction commands.
@@ -112,4 +116,7 @@ permissions:
     default: op
   emberfront.admin.announce:
     description: Send server announcements.
+    default: op
+  emberfront.staff.logs:
+    description: View the server audit log.
     default: op

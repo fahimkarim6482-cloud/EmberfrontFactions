@@ -21,14 +21,14 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 - Travel: `/spawn`, `/setspawn`, `/arena`, `/setarena`.
 - Economy: `/balance`, `/pay`, `/daily`, `/shop`, `/buy bread|iron_ingot|gold_ingot [count]`, `/sell` while holding a supported crop or ingot, `/ah`, `/ah sell <price>`, `/ah buy <id>`, `/ah cancel <id>`, `/baltop`.
 - Progress and rewards: `/stats [online-player]`, `/mission`, `/mission claim`, `/crate`.
-- Staff: `/setrank`, `/keygive <online-player> [count]`, `/ban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/kick`, `/freeze`, `/unfreeze`, `/announce`.
+- Staff: `/setrank`, `/keygive <online-player> [count]`, `/ban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/kick`, `/freeze`, `/unfreeze`, `/stafflogs [1-20]`, `/announce`.
 - Help: `/menu`, `/f help`.
 
 ## Setup and safety
 
 - Permissions are declared in `plugin.yml`; server operators can assign individual permissions through a permissions plugin.
 - Faction claims protect block breaking, placement, and interaction. Claims are stored by world and chunk.
-- Staff actions and faction create/disband events are written to the SQLite audit log.
+- Staff actions and faction create/disband events are written to the SQLite audit log. Operators can review recent entries with `/stafflogs`.
 - Configure economy, daily reward, mission target, safe spawn radius, ranks and announcement text in `resources/config.yml` before first start.
 - Back up `plugin_data/EmberfrontFactions/emberfront.sqlite3` before server upgrades.
 
