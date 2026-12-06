@@ -7,10 +7,15 @@ namespace Emberfront\Factions;
 use pocketmine\entity\Entity;
 use pocketmine\event\Listener;
 use pocketmine\event\block\BlockBreakEvent;
+use pocketmine\event\block\BlockBurnEvent;
+use pocketmine\event\block\BlockExplodeEvent;
 use pocketmine\event\block\BlockPlaceEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDeathEvent;
+use pocketmine\event\entity\EntityExplodeEvent;
 use pocketmine\event\player\PlayerChatEvent;
+use pocketmine\event\player\PlayerBucketEmptyEvent;
+use pocketmine\event\player\PlayerBucketFillEvent;
 use pocketmine\event\player\PlayerDeathEvent;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerJoinEvent;
@@ -19,6 +24,7 @@ use pocketmine\event\player\PlayerPreLoginEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\player\Player;
 use pocketmine\player\chat\LegacyRawChatFormatter;
+use pocketmine\world\Position;
 use pocketmine\utils\TextFormat;
 
 final class ServerListener implements Listener{
@@ -156,6 +162,44 @@ final class ServerListener implements Listener{
 			$event->cancel();
 			$event->getPlayer()->sendMessage("§cThis land is protected by a faction.");
 		}
+	}
+
+	public function onBucketEmpty(PlayerBucketEmptyEvent $event) : void{
+		$player = $event->getPlayer();
+		$clicked = $event->getBlockClicked();
+		$target = $clicked->getSide($event->getBlockFace());
+		if(!$this->plugin->canEditAt($player, $clicked->getPosition()) || !$this->plugin->canEditAt($player, $target->getPosition())){
+			$event->cancel();
+			$player->sendMessage("§cThis land is protected by a faction.");
+		}
+	}
+
+	public function onBucketFill(PlayerBucketFillEvent $event) : void{
+		$player = $event->getPlayer();
+		if(!$this->plugin->canEditAt($player, $event->getBlockClicked()->getPosition())){
+			$event->cancel();
+			$player->sendMessage("§cThis land is protected by a faction.");
+		}
+	}
+
+	public function onBlockBurn(BlockBurnEvent $event) : void{
+		if($this->isClaimed($event->getBlock()->getPosition())){
+			$event->cancel();
+		}
+	}
+
+	public function onEntityExplode(EntityExplodeEvent $event) : void{
+		$event->setBlockList(array_values(array_filter($event->getBlockList(), fn($block) => !$this->isClaimed($block->getPosition()))));
+		$event->setIgnitions(array_values(array_filter($event->getIgnitions(), fn($block) => !$this->isClaimed($block->getPosition()))));
+	}
+
+	public function onBlockExplode(BlockExplodeEvent $event) : void{
+		$event->setAffectedBlocks(array_values(array_filter($event->getAffectedBlocks(), fn($block) => !$this->isClaimed($block->getPosition()))));
+		$event->setIgnitions(array_values(array_filter($event->getIgnitions(), fn($block) => !$this->isClaimed($block->getPosition()))));
+	}
+
+	private function isClaimed(Position $position) : bool{
+		return $this->plugin->factions()->claimOwner($position->getWorld()->getFolderName(), $position->getFloorX(), $position->getFloorZ()) !== null;
 	}
 
 	private function findPlayerDamager(Entity $entity) : ?Player{
