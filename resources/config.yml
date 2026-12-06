@@ -1,5 +1,7 @@
 # Emberfront Factions SMP settings
 server-name: "EMBERFRONT"
+scoreboard:
+  enabled: true
 economy:
   starting-coins: 250
   kill-reward: 20
