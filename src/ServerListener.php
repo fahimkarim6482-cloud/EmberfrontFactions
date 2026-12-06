@@ -101,6 +101,10 @@ final class ServerListener implements Listener{
 			$attacker->sendMessage("§cFriendly fire is disabled for faction members and allies.");
 			return;
 		}
+		$force = max(0.1, min(1.0, (float) $this->plugin->getConfig()->getNested("pvp.knockback-force", 0.42)));
+		$verticalLimit = max(0.1, min(1.2, (float) $this->plugin->getConfig()->getNested("pvp.vertical-knockback-limit", 0.4)));
+		$event->setKnockBack($force);
+		$event->setVerticalKnockBackLimit($verticalLimit);
 		$this->plugin->tagCombat($victim, $attacker);
 	}
 
