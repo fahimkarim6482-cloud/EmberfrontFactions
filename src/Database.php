@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ObbyFrame\Starter;
+namespace Emberfront\Factions;
 
 use SQLite3;
 use SQLite3Result;
@@ -30,7 +30,8 @@ final class Database{
 				rank TEXT NOT NULL DEFAULT 'member', last_daily TEXT NOT NULL DEFAULT '',
 				mission_date TEXT NOT NULL DEFAULT '', mission_kills INTEGER NOT NULL DEFAULT 0,
 				mission_claimed INTEGER NOT NULL DEFAULT 0, crate_keys INTEGER NOT NULL DEFAULT 0,
-				last_power_day TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL DEFAULT 0
+				last_power_day TEXT NOT NULL DEFAULT '',
+				updated_at INTEGER NOT NULL DEFAULT 0
 			)",
 			"CREATE TABLE IF NOT EXISTS factions (
 				id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
@@ -79,46 +80,71 @@ final class Database{
 				details TEXT NOT NULL, created_at INTEGER NOT NULL
 			)"
 		];
-		foreach($schema as $sql){ $this->connection->exec($sql); }
+		foreach($schema as $sql){
+			$this->connection->exec($sql);
+		}
 	}
 
 	/** @param array<int, mixed> $parameters */
 	public function execute(string $sql, array $parameters = []) : int{
 		$statement = $this->prepare($sql, $parameters);
 		$result = $statement->execute();
-		if($result instanceof SQLite3Result){ $result->finalize(); }
+		if($result instanceof SQLite3Result){
+			$result->finalize();
+		}
 		$statement->close();
 		return $this->connection->changes();
 	}
 
-	/** @param array<int, mixed> $parameters @return array<string, mixed>|null */
+	/** @param array<int, mixed> $parameters
+	 *  @return array<string, mixed>|null
+	 */
 	public function one(string $sql, array $parameters = []) : ?array{
 		$statement = $this->prepare($sql, $parameters);
 		$result = $statement->execute();
 		$row = $result instanceof SQLite3Result ? $result->fetchArray(SQLITE3_ASSOC) : false;
-		if($result instanceof SQLite3Result){ $result->finalize(); }
+		if($result instanceof SQLite3Result){
+			$result->finalize();
+		}
 		$statement->close();
 		return $row === false ? null : $row;
 	}
 
-	/** @param array<int, mixed> $parameters @return array<int, array<string, mixed>> */
+	/** @param array<int, mixed> $parameters
+	 *  @return array<int, array<string, mixed>>
+	 */
 	public function all(string $sql, array $parameters = []) : array{
 		$statement = $this->prepare($sql, $parameters);
 		$result = $statement->execute();
 		$rows = [];
-		if($result instanceof SQLite3Result){ while(($row = $result->fetchArray(SQLITE3_ASSOC)) !== false){ $rows[] = $row; } $result->finalize(); }
+		if($result instanceof SQLite3Result){
+			while(($row = $result->fetchArray(SQLITE3_ASSOC)) !== false){
+				$rows[] = $row;
+			}
+			$result->finalize();
+		}
 		$statement->close();
 		return $rows;
 	}
 
-	public function lastInsertId() : int{ return $this->connection->lastInsertRowID(); }
-	public function close() : void{ $this->connection->close(); }
+	public function lastInsertId() : int{
+		return $this->connection->lastInsertRowID();
+	}
+
+	public function close() : void{
+		$this->connection->close();
+	}
 
 	/** @param array<int, mixed> $parameters */
 	private function prepare(string $sql, array $parameters) : SQLite3Stmt{
 		$statement = $this->connection->prepare($sql);
 		foreach(array_values($parameters) as $index => $value){
-			$type = match(true){ is_int($value), is_bool($value) => SQLITE3_INTEGER, is_float($value) => SQLITE3_FLOAT, $value === null => SQLITE3_NULL, default => SQLITE3_TEXT };
+			$type = match(true){
+				is_int($value), is_bool($value) => SQLITE3_INTEGER,
+				is_float($value) => SQLITE3_FLOAT,
+				$value === null => SQLITE3_NULL,
+				default => SQLITE3_TEXT
+			};
 			$statement->bindValue($index + 1, is_bool($value) ? (int) $value : $value, $type);
 		}
 		return $statement;

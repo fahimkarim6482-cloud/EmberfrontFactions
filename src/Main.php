@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ObbyFrame\Starter;
+namespace Emberfront\Factions;
 
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
@@ -35,7 +35,9 @@ final class Main extends PluginBase{
 		$this->getServer()->getPluginManager()->registerEvents(new ServerListener($this), $this);
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(function() : void{
 			$now = time();
-			foreach($this->combatUntil as $uuid => $until){ if($until <= $now){ unset($this->combatUntil[$uuid], $this->lastAttacker[$uuid]); } }
+			foreach($this->combatUntil as $uuid => $until){
+				if($until <= $now){ unset($this->combatUntil[$uuid], $this->lastAttacker[$uuid]); }
+			}
 			foreach($this->getServer()->getOnlinePlayers() as $player){
 				$tagged = max(0, ($this->combatUntil[$player->getUniqueId()->toString()] ?? 0) - $now);
 				$player->sendTip($tagged > 0 ? "§cCombat tagged: {$tagged}s §8| §f" . $this->getConfig()->get("server-name", "EMBERFRONT") : "§6" . $this->getConfig()->get("server-name", "EMBERFRONT") . " §8• §f/f help §8• §f/daily");
@@ -43,7 +45,9 @@ final class Main extends PluginBase{
 			$interval = max(0, (int) $this->getConfig()->getNested("announcements.interval-seconds", 300));
 			if($interval > 0 && $now - $this->lastAnnouncementAt >= $interval){
 				$lines = $this->getConfig()->getNested("announcements.lines", []);
-				if(is_array($lines) && count($lines) > 0){ $this->getServer()->broadcastMessage("§8[§6" . $this->getConfig()->get("server-name", "EMBERFRONT") . "§8] §e" . $lines[$this->announcementIndex++ % count($lines)]); }
+				if(is_array($lines) && count($lines) > 0){
+					$this->getServer()->broadcastMessage("§8[§6" . $this->getConfig()->get("server-name", "EMBERFRONT") . "§8] §e" . $lines[$this->announcementIndex++ % count($lines)]);
+				}
 				$this->lastAnnouncementAt = $now;
 			}
 		}), 20);
@@ -86,7 +90,7 @@ final class Main extends PluginBase{
 		$row = $this->database->one("SELECT rank FROM players WHERE uuid = ?", [$player->getUniqueId()->toString()]);
 		$rank = strtolower((string) ($row["rank"] ?? "member"));
 		$attachment = $player->addAttachment($this);
-		foreach(["obbyframe.command.daily", "obbyframe.command.menu"] as $permission){ $attachment->setPermission($permission, true); }
+		foreach(["emberfront.command.daily", "emberfront.command.menu"] as $permission){ $attachment->setPermission($permission, true); }
 		$rankPermissions = $this->getConfig()->getNested("ranks." . $rank . ".permissions", []);
 		if(is_array($rankPermissions)){ foreach($rankPermissions as $permission){ $attachment->setPermission((string) $permission, true); } }
 		$this->rankAttachments[$player->getUniqueId()->toString()] = $attachment;
@@ -219,20 +223,20 @@ final class Main extends PluginBase{
 				if(!$sender instanceof Player || !isset($args[1]) || !ctype_digit($args[1])){$sender->sendMessage("Usage: /ah sell <price>");return true;}
 				$price=(int)$args[1];$item=$sender->getInventory()->getItemInHand();
 				if($item->isNull()||$price<1||$price>100000000){$sender->sendMessage("§cHold an item and choose a price from 1 to 100,000,000.");return true;}
-				$nbt=(new \pocketmine\nbt\LittleEndianNbtSerializer())->write(new \pocketmine\nbt\TreeRoot($item->nbtSerialize()));
+				$nbt=(new \\pocketmine\\nbt\\LittleEndianNbtSerializer())->write(new \\pocketmine\\nbt\\TreeRoot($item->nbtSerialize()));
 				$this->database->execute("INSERT INTO auctions(seller_uuid,seller_name,item_nbt,item_name,item_count,price,created_at) VALUES(?,?,?,?,?,?,?)",[$sender->getUniqueId()->toString(),$sender->getName(),base64_encode($nbt),$item->getName(),$item->getCount(),$price,time()]);
-				$sender->getInventory()->setItemInHand(\pocketmine\item\VanillaItems::AIR());$sender->sendMessage("§aListed {$item->getCount()} {$item->getName()} for {$price} coins.");return true;
+				$sender->getInventory()->setItemInHand(\\pocketmine\\item\\VanillaItems::AIR());$sender->sendMessage("§aListed {$item->getCount()} {$item->getName()} for {$price} coins.");return true;
 			}
 			if($sub==="buy"){
 				if(!$sender instanceof Player||!isset($args[1])||!ctype_digit($args[1])){$sender->sendMessage("Usage: /ah buy <listing-id>");return true;}
 				$id=(int)$args[1];$listing=$this->database->one("SELECT * FROM auctions WHERE id=?",[$id]);if($listing===null){$sender->sendMessage("§cListing not found.");return true;}if($listing["seller_uuid"]===$sender->getUniqueId()->toString()){$sender->sendMessage("§cYou cannot buy your own listing.");return true;}
-				try{$root=(new \pocketmine\nbt\LittleEndianNbtSerializer())->read(base64_decode((string)$listing["item_nbt"],true));$item=\pocketmine\item\Item::nbtDeserialize($root->mustGetCompoundTag());}catch(\Throwable){$sender->sendMessage("§cThis listing's item data could not be read.");return true;}
+				try{$root=(new \\pocketmine\\nbt\\LittleEndianNbtSerializer())->read(base64_decode((string)$listing["item_nbt"],true));$item=\\pocketmine\\item\\Item::nbtDeserialize($root->mustGetCompoundTag());}catch(\\Throwable){$sender->sendMessage("§cThis listing's item data could not be read.");return true;}
 				if($item->isNull()||!$sender->getInventory()->canAddItem($item)){$sender->sendMessage("§cYour inventory is full or the item is unavailable.");return true;}
 				$paid=$this->database->execute("UPDATE players SET coins=coins-? WHERE uuid=? AND coins>=?",[(int)$listing["price"],$sender->getUniqueId()->toString(),(int)$listing["price"]]);if($paid<1){$sender->sendMessage("§cYou don't have enough coins.");return true;}
 				$this->database->execute("DELETE FROM auctions WHERE id=?",[$id]);$this->database->execute("UPDATE players SET coins=coins+? WHERE uuid=?",[(int)$listing["price"],$listing["seller_uuid"]]);$sender->getInventory()->addItem($item);$sender->sendMessage("§aPurchased listing #{$id}.");$seller=$this->getServer()->getPlayerByUUID($this->uuidFromString($listing["seller_uuid"]));$seller?->sendMessage("§aYour auction #{$id} sold for {$listing['price']} coins.");return true;
 			}
 			if($sub==="cancel"){
-				if(!$sender instanceof Player||!isset($args[1])||!ctype_digit($args[1])){$sender->sendMessage("Usage: /ah cancel <listing-id>");return true;}$id=(int)$args[1];$listing=$this->database->one("SELECT * FROM auctions WHERE id=? AND seller_uuid=?",[$id,$sender->getUniqueId()->toString()]);if($listing===null){$sender->sendMessage("§cYour listing wasn't found.");return true;}try{$root=(new \pocketmine\nbt\LittleEndianNbtSerializer())->read(base64_decode((string)$listing["item_nbt"],true));$item=\pocketmine\item\Item::nbtDeserialize($root->mustGetCompoundTag());}catch(\Throwable){$sender->sendMessage("§cItem data could not be read; listing kept safe.");return true;}if(!$sender->getInventory()->canAddItem($item)){$sender->sendMessage("§cMake room in your inventory first.");return true;}$this->database->execute("DELETE FROM auctions WHERE id=?",[$id]);$sender->getInventory()->addItem($item);$sender->sendMessage("§aListing cancelled and item returned.");return true;
+				if(!$sender instanceof Player||!isset($args[1])||!ctype_digit($args[1])){$sender->sendMessage("Usage: /ah cancel <listing-id>");return true;}$id=(int)$args[1];$listing=$this->database->one("SELECT * FROM auctions WHERE id=? AND seller_uuid=?",[$id,$sender->getUniqueId()->toString()]);if($listing===null){$sender->sendMessage("§cYour listing wasn't found.");return true;}try{$root=(new \\pocketmine\\nbt\\LittleEndianNbtSerializer())->read(base64_decode((string)$listing["item_nbt"],true));$item=\\pocketmine\\item\\Item::nbtDeserialize($root->mustGetCompoundTag());}catch(\\Throwable){$sender->sendMessage("§cItem data could not be read; listing kept safe.");return true;}if(!$sender->getInventory()->canAddItem($item)){$sender->sendMessage("§cMake room in your inventory first.");return true;}$this->database->execute("DELETE FROM auctions WHERE id=?",[$id]);$sender->getInventory()->addItem($item);$sender->sendMessage("§aListing cancelled and item returned.");return true;
 			}
 			$rows=$this->database->all("SELECT id,seller_name,item_name,item_count,price FROM auctions ORDER BY created_at DESC LIMIT 10");$sender->sendMessage("§6Auction House §8• §f/ah sell <price>, /ah buy <id>, /ah cancel <id>");foreach($rows as $r){$sender->sendMessage("§e#{$r['id']} §f{$r['item_count']}x {$r['item_name']} §8• §7{$r['seller_name']} §8• §6{$r['price']} coins");}return true;
 		}
@@ -240,29 +244,24 @@ final class Main extends PluginBase{
 			if(!$sender instanceof Player){$sender->sendMessage("Use this in game.");return true;}$keys=(int)($this->database->one("SELECT crate_keys FROM players WHERE uuid=?",[$sender->getUniqueId()->toString()])["crate_keys"]??0);if($keys<1){$sender->sendMessage("§cYou need a crate key. Staff can grant one with /keygive.");return true;}$rewards=$this->getConfig()->get("crate-rewards",[250,500,1000,2500]);if(!is_array($rewards)||$rewards===[]){$sender->sendMessage("§cCrate rewards are not configured.");return true;}$this->database->execute("UPDATE players SET crate_keys=crate_keys-1 WHERE uuid=? AND crate_keys>0",[$sender->getUniqueId()->toString()]);$reward=(int)$rewards[array_rand($rewards)];$this->credit($sender,$reward);$sender->sendMessage("§6Crate opened! §aYou won {$reward} coins.");$this->audit($sender->getName(),"crate.open","coins=".$reward);return true;
 		}
 		if($name === "keygive"){
-			$target=isset($args[0])?$this->getServer()->getPlayerExact($args[0]):null;$count=max(1,min(100,(int)($args[1]??1)));if(!$sender->hasPermission("obbyframe.staff.moderate")||$target===null){$sender->sendMessage("Usage: /keygive <online player> [count]");return true;}$this->database->execute("UPDATE players SET crate_keys=crate_keys+? WHERE uuid=?",[$count,$target->getUniqueId()->toString()]);$target->sendMessage("§6You received {$count} crate key(s).");$sender->sendMessage("§aGranted {$count} crate key(s).");$this->audit($sender->getName(),"crate.keygive",$target->getName()." x".$count);return true;
+			$target=isset($args[0])?$this->getServer()->getPlayerExact($args[0]):null;$count=max(1,min(100,(int)($args[1]??1)));if(!$sender->hasPermission("emberfront.staff.moderate")||$target===null){$sender->sendMessage("Usage: /keygive <online player> [count]");return true;}$this->database->execute("UPDATE players SET crate_keys=crate_keys+? WHERE uuid=?",[$count,$target->getUniqueId()->toString()]);$target->sendMessage("§6You received {$count} crate key(s).");$sender->sendMessage("§aGranted {$count} crate key(s).");$this->audit($sender->getName(),"crate.keygive",$target->getName()." x".$count);return true;
 		}
 		if($name === "setrank"){
-			$target=isset($args[0])?$this->getServer()->getPlayerExact($args[0]):null;$rank=strtolower($args[1]??"");$allowed=["member","vip","mvp","elite","legend","youtube","helper","moderator","admin","owner"];if(!$sender->hasPermission("obbyframe.admin.rank")||$target===null||!in_array($rank,$allowed,true)){$sender->sendMessage("Usage: /setrank <online player> <rank>");return true;}$this->database->execute("UPDATE players SET rank=? WHERE uuid=?",[$rank,$target->getUniqueId()->toString()]);$this->applyRank($target);$this->audit($sender->getName(),"rank.set",$target->getName()."=".$rank);$sender->sendMessage("§aRank updated.");$target->sendMessage("§aYour rank is now ".strtoupper($rank).".");return true;
+			$target=isset($args[0])?$this->getServer()->getPlayerExact($args[0]):null;$rank=strtolower($args[1]??"");$allowed=["member","vip","mvp","elite","legend","youtube","helper","moderator","admin","owner"];if(!$sender->hasPermission("emberfront.admin.rank")||$target===null||!in_array($rank,$allowed,true)){$sender->sendMessage("Usage: /setrank <online player> <rank>");return true;}$this->database->execute("UPDATE players SET rank=? WHERE uuid=?",[$rank,$target->getUniqueId()->toString()]);$this->applyRank($target);$this->audit($sender->getName(),"rank.set",$target->getName()."=".$rank);$sender->sendMessage("§aRank updated.");$target->sendMessage("§aYour rank is now ".strtoupper($rank).".");return true;
 		}
 		if(in_array($name,["ban","unban","mute","unmute","warn","kick","freeze","unfreeze"],true)){
-			if(!$sender->hasPermission("obbyframe.staff.moderate")){ $sender->sendMessage("§cNo permission.");return true; }$targetName=strtolower($args[0]??"");if($targetName===""){$sender->sendMessage("Usage: /{$name} <player> [reason]");return true;}$target=$this->getServer()->getPlayerExact($targetName);$reason=implode(" ",array_slice($args,1))? :"No reason provided";$staff=$sender->getName();
+			if(!$sender->hasPermission("emberfront.staff.moderate")){ $sender->sendMessage("§cNo permission.");return true; }$targetName=strtolower($args[0]??"");if($targetName===""){$sender->sendMessage("Usage: /{$name} <player> [reason]");return true;}$target=$this->getServer()->getPlayerExact($targetName);$reason=implode(" ",array_slice($args,1))?:"No reason provided";$staff=$sender->getName();
 			if($name==="kick"){if($target){$target->kick("§cKicked: {$reason}");}$this->audit($staff,"kick",$targetName." ".$reason);$sender->sendMessage("§eKick recorded.");return true;}
 			if($name==="freeze"||$name==="unfreeze"){if($target){if($name==="freeze"){$this->frozen[$target->getUniqueId()->toString()]=true;$target->sendMessage("§cA moderator has frozen you.");}else{unset($this->frozen[$target->getUniqueId()->toString()]);$target->sendMessage("§aYou are unfrozen.");}}$sender->sendMessage("§eFreeze action applied if online.");$this->audit($staff,$name,$targetName);return true;}
 			if($name==="warn"){$this->database->execute("INSERT INTO warnings(target_name,reason,staff_name,created_at) VALUES(?,?,?,?)",[$targetName,$reason,$staff,time()]);if($target){$target->sendMessage("§cWarning: {$reason}");}$sender->sendMessage("§eWarning recorded.");$this->audit($staff,"warn",$targetName." ".$reason);return true;}
 			$kind=($name==="ban"||$name==="unban")?"ban":"mute";if($name==="unban"||$name==="unmute"){$this->database->execute("DELETE FROM punishments WHERE name=? AND kind=?",[$targetName,$kind]);$sender->sendMessage("§aPunishment removed.");}else{$this->database->execute("INSERT OR REPLACE INTO punishments(name,kind,expires_at,reason,staff_name,created_at) VALUES(?,?,0,?,?,?)",[$targetName,$kind,$reason,$staff,time()]);if($kind==="ban"&&$target){$target->kick("§cBanned: {$reason}");}if($kind==="mute"&&$target){$target->sendMessage("§cYou were muted: {$reason}");}$sender->sendMessage("§ePunishment applied.");}$this->audit($staff,$name,$targetName." ".$reason);return true;
 		}
 		if($name === "announce"){
-			if(!$sender->hasPermission("obbyframe.admin.announce")){$sender->sendMessage("§cNo permission.");return true;}$this->getServer()->broadcastMessage("§8[§6ANNOUNCEMENT§8] §e".implode(" ",$args));$this->audit($sender->getName(),"announce",implode(" ",$args));return true;
+			if(!$sender->hasPermission("emberfront.admin.announce")){$sender->sendMessage("§cNo permission.");return true;}$this->getServer()->broadcastMessage("§8[§6ANNOUNCEMENT§8] §e".implode(" ",$args));$this->audit($sender->getName(),"announce",implode(" ",$args));return true;
 		}
 		$sender->sendMessage("§cThis command is not available.");return true;
 	}
 
-	private function factionTop() : string{
-		$rows=$this->factionService->top();if($rows===[]){return "No factions yet.";}$out="§6Faction Top";foreach($rows as $i=>$r){$out.="\n§e".($i+1).". §f{$r['name']} §8• §7Power {$r['power']} §8• §7Land {$r['land']}";}return $out;
-	}
-	private function factionInfo(string $name) : string{
-		$r=$this->factionService->info($name);if($r===null){return "Faction not found.";}$members=array_map(static fn(array $m):string=>$m["name"]." (".$m["rank"].")",$r["members"]);
-		return "§6Faction {$r['name']} §8• §7Power {$r['power']} §8• §7Land {$r['land']}\n§7Members: ".implode(", ",$members);
-	}
+	private function factionTop() : string{ $rows=$this->factionService->top();if($rows===[]){return "No factions yet.";}$out="§6Faction Top";foreach($rows as $i=>$r){$out.="\n§e".($i+1).". §f{$r['name']} §8• §7Power {$r['power']} §8• §7Land {$r['land']}";}return $out; }
+	private function factionInfo(string $name) : string{ $r=$this->factionService->info($name);if($r===null){return "Faction not found.";}$members=array_map(static fn(array $m):string=>$m["name"]." (".$m["rank"].")",$r["members"]);return "§6Faction {$r['name']} §8• §7Power {$r['power']} §8• §7Land {$r['land']}\n§7Members: ".implode(", ",$members); }
 }

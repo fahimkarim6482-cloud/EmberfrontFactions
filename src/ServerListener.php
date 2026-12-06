@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ObbyFrame\Starter;
+namespace Emberfront\Factions;
 
 use pocketmine\entity\Entity;
 use pocketmine\event\Listener;
