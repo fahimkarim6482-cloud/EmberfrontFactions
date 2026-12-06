@@ -35,7 +35,7 @@ final class MenuForm implements Form{
 				"Faction help" => "/f help", "Claim this chunk" => "/f claim", "Unclaim this chunk" => "/f unclaim", "Go to faction home" => "/f home", "Faction leaderboard" => "/f top"
 			]),
 			1 => new ActionMenuForm($this->plugin, "§6Economy", "§7Your coins and the server market.", [
-				"My balance" => "/balance", "Richest players" => "/baltop", "Shop help" => "/shop", "Auction House" => "/ah"
+				"My balance" => "/balance", "Richest players" => "/baltop", "Top PvP players" => "/killtop", "Shop help" => "/shop", "Auction House" => "/ah"
 			]),
 			2 => new ActionMenuForm($this->plugin, "§6Daily Rewards", "§7Claim rewards and check today's mission.", [
 				"Claim daily coins" => "/daily", "View daily mission" => "/mission", "Open a crate" => "/crate"

@@ -230,6 +230,13 @@ final class Main extends PluginBase{
 		if($name === "baltop"){
 			$rows=$this->database->all("SELECT name,coins FROM players ORDER BY coins DESC LIMIT 10"); foreach($rows as $i=>$r){$sender->sendMessage("§6".($i+1).". §f{$r['name']} §8- §e{$r['coins']} coins");} return true;
 		}
+		if($name === "killtop"){
+			$rows = $this->database->all("SELECT name, kills, deaths, best_streak FROM players ORDER BY kills DESC, deaths ASC, best_streak DESC LIMIT 10");
+			if($rows === []){ $sender->sendMessage("§7No player stats are available yet."); return true; }
+			$sender->sendMessage("§6§lTop PvP Players");
+			foreach($rows as $i => $r){ $sender->sendMessage("§e" . ($i + 1) . ". §f{$r['name']} §8• §c{$r['kills']} kills §8• §7{$r['deaths']} deaths §8• §6best streak {$r['best_streak']}"); }
+			return true;
+		}
 		if($name === "shop" || $name === "buy" || $name === "sell"){
 			if($name==="shop" || !isset($args[0])){ $sender->sendMessage("§6Shop: §f/buy bread|gold_ingot|iron_ingot <count> §8| §f/sell hand"); return true; }
 			if(!$sender instanceof Player){return true;} $itemName=strtolower($args[0]); $count=max(1,min(64,(int)($args[1]??1))); $prices=$this->getConfig()->getNested("shop.items",[]); $price=(int)($prices[$itemName]??0); $itemMap=["bread"=>\pocketmine\item\VanillaItems::BREAD(),"gold_ingot"=>\pocketmine\item\VanillaItems::GOLD_INGOT(),"iron_ingot"=>\pocketmine\item\VanillaItems::IRON_INGOT()];
