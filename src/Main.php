@@ -303,6 +303,7 @@ final class Main extends PluginBase{
 		}
 		if($name === "ah"){
 			$sub=strtolower($args[0]??"list");
+			if($sub === "sell" && !isset($args[1])){ if(!$sender instanceof Player){ $sender->sendMessage("Use this in game."); return true; } $sender->sendForm(new AuctionSellForm()); return true; }
 			if($sub==="sell"){
 				if(!$sender instanceof Player || !isset($args[1]) || !ctype_digit($args[1])){$sender->sendMessage("Usage: /ah sell <price>");return true;}
 				$price=(int)$args[1];$item=$sender->getInventory()->getItemInHand();

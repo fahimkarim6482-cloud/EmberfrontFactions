@@ -25,7 +25,7 @@ final class AuctionHouseForm implements Form{
 		return [
 			"type" => "form",
 			"title" => "§6§lAUCTION HOUSE",
-			"content" => "§7Tap a listing to buy it. Your inventory and balance are checked before purchase.\n§8To list an item, hold it and use /ah sell <price>.",
+			"content" => "§7Tap a listing to buy it. Your inventory and balance are checked before purchase.\n§8To sell the item in your hand, choose List held item from /menu or use /ah sell.",
 			"buttons" => $buttons
 		];
 	}
