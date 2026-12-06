@@ -174,15 +174,13 @@ final class Main extends PluginBase{
 	}
 	private function rewardPlayerKill(string $killer, string $victim) : void{
 		if($killer === $victim){ return; }
-		$row = $this->database->one("SELECT rank FROM players WHERE uuid = ?", [$killer]);
-		$multiplier = (float) $this->getConfig()->getNested("ranks." . strtolower((string) ($row["rank"] ?? "member")) . ".coin-multiplier", 1.0);
-		$reward = (int) floor((int) $this->getConfig()->getNested("economy.kill-reward", 20) * max(1, $multiplier));
-		$this->database->execute("UPDATE players SET kills = kills + 1, season_kills = season_kills + 1, streak = streak + 1, best_streak = MAX(best_streak, streak + 1), coins = coins + ?, power = MIN(10, power + 1), mission_kills = mission_kills + 1 WHERE uuid = ?", [$reward, $killer]);
+		$reward = $this->creditUuid($killer, (int) $this->getConfig()->getNested("economy.kill-reward", 20));
+		$this->database->execute("UPDATE players SET kills = kills + 1, season_kills = season_kills + 1, streak = streak + 1, best_streak = MAX(best_streak, streak + 1), power = MIN(10, power + 1), mission_kills = mission_kills + 1 WHERE uuid = ?", [$killer]);
 		$streak = (int) ($this->database->one("SELECT streak FROM players WHERE uuid = ?", [$killer])["streak"] ?? 0);
 		$streakRewards = $this->getConfig()->getNested("pvp.killstreak-rewards", [5 => 50, 10 => 150, 25 => 500]);
 		if(is_array($streakRewards) && isset($streakRewards[$streak])){
 			$bonus = max(0, (int) $streakRewards[$streak]);
-			if($bonus > 0){ $this->database->execute("UPDATE players SET coins = coins + ? WHERE uuid = ?", [$bonus, $killer]); }
+			if($bonus > 0){ $bonus = $this->creditUuid($killer, $bonus); }
 			$killerPlayer = $this->getServer()->getPlayerByUUID($this->uuidFromString($killer));
 			if($killerPlayer !== null){ $killerPlayer->sendMessage("§6Kill streak reward: §e{$streak} kills §7(+{$bonus} coins)"); }
 			$this->getServer()->broadcastMessage("§6" . ($killerPlayer?->getName() ?? "A player") . " reached a {$streak} kill streak!");
@@ -194,12 +192,14 @@ final class Main extends PluginBase{
 		foreach($drops as $item){ if(in_array($item->getTypeId(), [59, 141, 142, 244], true)){ $income += $item->getCount(); } }
 		if($income > 0){ $this->credit($player, $income * (int) $this->getConfig()->getNested("economy.farm-coin-per-crop", 1)); }
 	}
-	public function credit(Player $player, int $amount) : void{
-		$row = $this->database->one("SELECT rank FROM players WHERE uuid = ?", [$player->getUniqueId()->toString()]);
+	public function credit(Player $player, int $amount) : int{ return $this->creditUuid($player->getUniqueId()->toString(), $amount); }
+	private function creditUuid(string $uuid, int $amount) : int{
+		$row = $this->database->one("SELECT rank FROM players WHERE uuid = ?", [$uuid]);
 		$rank = strtolower((string) ($row["rank"] ?? "member"));
 		$multiplier = (float) $this->getConfig()->getNested("ranks." . $rank . ".coin-multiplier", 1.0);
 		$reward = (int) floor(max(0, $amount) * max(0.0, min(5.0, $multiplier)));
-		$this->database->execute("UPDATE players SET coins = coins + ? WHERE uuid = ?", [$reward, $player->getUniqueId()->toString()]);
+		$this->database->execute("UPDATE players SET coins = coins + ? WHERE uuid = ?", [$reward, $uuid]);
+		return $reward;
 	}
 	public function crateKeys(Player $player) : int{ return (int) ($this->database->one("SELECT crate_keys FROM players WHERE uuid = ?", [$player->getUniqueId()->toString()])["crate_keys"] ?? 0); }
 	private function coins(string $uuid) : int{ return (int) ($this->database->one("SELECT coins FROM players WHERE uuid = ?", [$uuid])["coins"] ?? 0); }
@@ -260,7 +260,7 @@ final class Main extends PluginBase{
 		}
 		if($name === "daily"){
 			if(!$sender instanceof Player){ return true; } $row=$this->database->one("SELECT last_daily FROM players WHERE uuid=?",[$sender->getUniqueId()->toString()]); $today=date("Y-m-d"); if(($row["last_daily"]??"")===$today){ $sender->sendMessage("§cYou already claimed today's reward."); return true; }
-			$coins=(int)$this->getConfig()->getNested("daily.coins",100); $this->database->execute("UPDATE players SET coins=coins+?,last_daily=? WHERE uuid=?",[$coins,$today,$sender->getUniqueId()->toString()]); $sender->sendMessage("§aDaily reward: +{$coins} coins!"); return true;
+			$coins=(int)$this->getConfig()->getNested("daily.coins",100); $this->database->execute("UPDATE players SET last_daily=? WHERE uuid=?",[$today,$sender->getUniqueId()->toString()]); $paid=$this->credit($sender,$coins); $sender->sendMessage("§aDaily reward: +{$paid} coins!"); return true;
 		}
 		if($name === "stats"){
 			if(!$sender instanceof Player){ return true; }
@@ -303,13 +303,14 @@ final class Main extends PluginBase{
 			return true;
 		}
 		if($name === "shop" || $name === "buy" || $name === "sell"){
-			if($name==="shop" || !isset($args[0])){ $sender->sendMessage("§6Shop: §f/buy bread|gold_ingot|iron_ingot <count> §8| §f/sell hand"); return true; }
+			if($name === "shop") { if($sender instanceof Player){ $sender->sendForm(new ShopForm($this)); } else { $sender->sendMessage("Shop: /buy bread|gold_ingot|iron_ingot <count>"); } return true; }
+			if(!isset($args[0])){ $sender->sendMessage("§6Shop: §f/buy bread|gold_ingot|iron_ingot <count> §8| §f/sell hand"); return true; }
 			if(!$sender instanceof Player){return true;} $itemName=strtolower($args[0]); $count=max(1,min(64,(int)($args[1]??1))); $prices=$this->getConfig()->getNested("shop.items",[]); $price=(int)($prices[$itemName]??0); $itemMap=["bread"=>\pocketmine\item\VanillaItems::BREAD(),"gold_ingot"=>\pocketmine\item\VanillaItems::GOLD_INGOT(),"iron_ingot"=>\pocketmine\item\VanillaItems::IRON_INGOT()];
 			if($name==="buy"){$item=$itemMap[$itemName]??null; if($item===null || $price<=0 || $this->coins($sender->getUniqueId()->toString())<$price*$count){$sender->sendMessage("§cItem unavailable or not enough coins.");return true;} $item->setCount($count); if(!$sender->getInventory()->canAddItem($item)){$sender->sendMessage("§cYour inventory is full.");return true;} $this->database->execute("UPDATE players SET coins=coins-? WHERE uuid=?",[$price*$count,$sender->getUniqueId()->toString()]);$sender->getInventory()->addItem($item);$sender->sendMessage("§aBought {$count} {$itemName}.");return true;}
 			$item=$sender->getInventory()->getItemInHand();$sellable=[\pocketmine\item\VanillaItems::WHEAT()->getTypeId(),\pocketmine\item\VanillaItems::CARROT()->getTypeId(),\pocketmine\item\VanillaItems::POTATO()->getTypeId(),\pocketmine\item\VanillaItems::IRON_INGOT()->getTypeId(),\pocketmine\item\VanillaItems::GOLD_INGOT()->getTypeId()];if($item->isNull()||!in_array($item->getTypeId(),$sellable,true)){$sender->sendMessage("§cHold wheat, carrots, potatoes, iron, or gold to sell.");return true;}$shopKey=str_replace(" ","_",strtolower($item->getVanillaName()));$unitPrice=max(0,(int)($prices[$shopKey]??0));if($unitPrice<1){$sender->sendMessage("§cThat item has no sell price.");return true;}$amount=$item->getCount()*$unitPrice;$sender->getInventory()->setItemInHand(\pocketmine\item\VanillaItems::AIR());$this->credit($sender,$amount);$sender->sendMessage("§aSold hand item for {$amount} coins.");return true;
 		}
 		if($name === "mission"){
-			if(!$sender instanceof Player){return true;} if(!isset($args[0])){ $sender->sendForm(new MissionForm($this, $sender)); return true; } $r=$this->database->one("SELECT mission_kills,mission_claimed FROM players WHERE uuid=?",[$sender->getUniqueId()->toString()]);$goal=(int)$this->getConfig()->getNested("mission.kills",5);if(strtolower($args[0])==="claim") {if((int)$r["mission_kills"]<$goal||(int)$r["mission_claimed"]===1){$sender->sendMessage("§cMission not complete or already claimed.");}else{$coins=(int)$this->getConfig()->getNested("mission.reward",250);$this->database->execute("UPDATE players SET coins=coins+?,mission_claimed=1 WHERE uuid=?",[$coins,$sender->getUniqueId()->toString()]);$sender->sendMessage("§aMission reward: {$coins} coins!");}return true;} $sender->sendForm(new MissionForm($this, $sender)); return true;
+			if(!$sender instanceof Player){return true;} if(!isset($args[0])){ $sender->sendForm(new MissionForm($this, $sender)); return true; } $r=$this->database->one("SELECT mission_kills,mission_claimed FROM players WHERE uuid=?",[$sender->getUniqueId()->toString()]);$goal=(int)$this->getConfig()->getNested("mission.kills",5);if(strtolower($args[0])==="claim") {if((int)$r["mission_kills"]<$goal||(int)$r["mission_claimed"]===1){$sender->sendMessage("§cMission not complete or already claimed.");}else{$coins=(int)$this->getConfig()->getNested("mission.reward",250);$this->database->execute("UPDATE players SET mission_claimed=1 WHERE uuid=?",[$sender->getUniqueId()->toString()]);$paid=$this->credit($sender,$coins);$sender->sendMessage("§aMission reward: {$paid} coins!");}return true;} $sender->sendForm(new MissionForm($this, $sender)); return true;
 		}
 		if($name === "ah"){
 			$sub=strtolower($args[0]??"list");
@@ -329,7 +330,7 @@ final class Main extends PluginBase{
 				try{$root=(new \\pocketmine\\nbt\\LittleEndianNbtSerializer())->read(base64_decode((string)$listing["item_nbt"],true));$item=\\pocketmine\\item\\Item::nbtDeserialize($root->mustGetCompoundTag());}catch(\\Throwable){$sender->sendMessage("§cThis listing's item data could not be read.");return true;}
 				if($item->isNull()||!$sender->getInventory()->canAddItem($item)){$sender->sendMessage("§cYour inventory is full or the item is unavailable.");return true;}
 				$paid=$this->database->execute("UPDATE players SET coins=coins-? WHERE uuid=? AND coins>=?",[(int)$listing["price"],$sender->getUniqueId()->toString(),(int)$listing["price"]]);if($paid<1){$sender->sendMessage("§cYou don't have enough coins.");return true;}
-				$this->database->execute("DELETE FROM auctions WHERE id=?",[$id]);$this->database->execute("UPDATE players SET coins=coins+? WHERE uuid=?",[(int)$listing["price"],$listing["seller_uuid"]]);$sender->getInventory()->addItem($item);$sender->sendMessage("§aPurchased listing #{$id}.");$seller=$this->getServer()->getPlayerByUUID($this->uuidFromString($listing["seller_uuid"]));$seller?->sendMessage("§aYour auction #{$id} sold for {$listing['price']} coins.");return true;
+				$this->database->execute("DELETE FROM auctions WHERE id=?",[$id]);$sellerPaid=$this->creditUuid((string)$listing["seller_uuid"],(int)$listing["price"]);$sender->getInventory()->addItem($item);$sender->sendMessage("§aPurchased listing #{$id}.");$seller=$this->getServer()->getPlayerByUUID($this->uuidFromString($listing["seller_uuid"]));$seller?->sendMessage("§aYour auction #{$id} sold for {$sellerPaid} coins.");return true;
 			}
 			if($sub==="cancel"){
 				if(!$sender instanceof Player||!isset($args[1])||!ctype_digit($args[1])){$sender->sendMessage("Usage: /ah cancel <listing-id>");return true;}$id=(int)$args[1];$listing=$this->database->one("SELECT * FROM auctions WHERE id=? AND seller_uuid=?",[$id,$sender->getUniqueId()->toString()]);if($listing===null){$sender->sendMessage("§cYour listing wasn't found.");return true;}try{$root=(new \\pocketmine\\nbt\\LittleEndianNbtSerializer())->read(base64_decode((string)$listing["item_nbt"],true));$item=\\pocketmine\\item\\Item::nbtDeserialize($root->mustGetCompoundTag());}catch(\\Throwable){$sender->sendMessage("§cItem data could not be read; listing kept safe.");return true;}if(!$sender->getInventory()->canAddItem($item)){$sender->sendMessage("§cMake room in your inventory first.");return true;}$this->database->execute("DELETE FROM auctions WHERE id=?",[$id]);$sender->getInventory()->addItem($item);$sender->sendMessage("§aListing cancelled and item returned.");return true;
@@ -343,7 +344,7 @@ final class Main extends PluginBase{
 		if($name === "crate"){
 			if(!$sender instanceof Player){$sender->sendMessage("Use this in game.");return true;}
 			if(strtolower($args[0] ?? "") !== "open"){$sender->sendForm(new CrateForm($this, $sender));return true;}
-			$keys=$this->crateKeys($sender);if($keys<1){$sender->sendMessage("§cYou need a crate key. Staff can grant one with /keygive.");return true;}$rewards=$this->getConfig()->get("crate-rewards",[250,500,1000,2500]);if(!is_array($rewards)||$rewards===[]){$sender->sendMessage("§cCrate rewards are not configured.");return true;}$this->database->execute("UPDATE players SET crate_keys=crate_keys-1 WHERE uuid=? AND crate_keys>0",[$sender->getUniqueId()->toString()]);$reward=(int)$rewards[array_rand($rewards)];$this->credit($sender,$reward);$sender->sendMessage("§6Crate opened! §aYou won {$reward} coins.");$this->audit($sender->getName(),"crate.open","coins=".$reward);return true;
+			$keys=$this->crateKeys($sender);if($keys<1){$sender->sendMessage("§cYou need a crate key. Staff can grant one with /keygive.");return true;}$rewards=$this->getConfig()->get("crate-rewards",[250,500,1000,2500]);if(!is_array($rewards)||$rewards===[]){$sender->sendMessage("§cCrate rewards are not configured.");return true;}$this->database->execute("UPDATE players SET crate_keys=crate_keys-1 WHERE uuid=? AND crate_keys>0",[$sender->getUniqueId()->toString()]);$reward=(int)$rewards[array_rand($rewards)];$paid=$this->credit($sender,$reward);$sender->sendMessage("§6Crate opened! §aYou won {$paid} coins.");$this->audit($sender->getName(),"crate.open","coins=".$paid);return true;
 		}
 		if($name === "keygive"){
 			$target=isset($args[0])?$this->getServer()->getPlayerExact($args[0]):null;$count=max(1,min(100,(int)($args[1]??1)));if(!$sender->hasPermission("emberfront.staff.moderate")||$target===null){$sender->sendMessage("Usage: /keygive <online player> [count]");return true;}$this->database->execute("UPDATE players SET crate_keys=crate_keys+? WHERE uuid=?",[$count,$target->getUniqueId()->toString()]);$target->sendMessage("§6You received {$count} crate key(s).");$sender->sendMessage("§aGranted {$count} crate key(s).");$this->audit($sender->getName(),"crate.keygive",$target->getName()." x".$count);return true;
