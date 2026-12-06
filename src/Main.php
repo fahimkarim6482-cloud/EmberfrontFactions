@@ -266,7 +266,8 @@ final class Main extends PluginBase{
 			if(!$sender instanceof Player){ return true; }
 			if(!isset($args[0])){ $sender->sendForm(new PlayerProfileForm($this, $sender)); return true; }
 			$target=$this->getServer()->getPlayerExact($args[0]); if($target===null){$sender->sendMessage("Player must be online.");return true;} $r=$this->database->one("SELECT * FROM players WHERE uuid=?",[$target->getUniqueId()->toString()]);
-			$sender->sendMessage("§6Stats: §f{$target->getName()}\n§eKills: §f{$r['kills']} §eDeaths: §f{$r['deaths']} §eK/D: §f" . number_format((int)$r["kills"] / max(1,(int)$r["deaths"]),2) . "\n§eCoins: §f{$r['coins']} §ePower: §f{$r['power']} §eBest streak: §f{$r['best_streak']}"); return true;
+			$rankKey=strtolower((string)($r["rank"]??"member"));$multiplier=max(0.0,min(5.0,(float)$this->getConfig()->getNested("ranks.".$rankKey.".coin-multiplier",1.0)));
+			$sender->sendMessage("§6Stats: §f{$target->getName()} §8• §f".strtoupper($rankKey)."\n§eKills: §f{$r['kills']} §eDeaths: §f{$r['deaths']} §eK/D: §f".number_format((int)$r["kills"]/max(1,(int)$r["deaths"]),2)."\n§eCoins: §f{$r['coins']} §ePower: §f{$r['power']} §eBest streak: §f{$r['best_streak']}\n§eCoin reward boost: §a×".number_format($multiplier,2)); return true;
 		}
 		if($name === "baltop"){
 			$rows=$this->database->all("SELECT name,coins FROM players ORDER BY coins DESC LIMIT 10"); foreach($rows as $i=>$r){$sender->sendMessage("§6".($i+1).". §f{$r['name']} §8- §e{$r['coins']} coins");} return true;

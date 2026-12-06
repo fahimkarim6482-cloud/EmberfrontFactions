@@ -23,9 +23,12 @@ final class PlayerProfileForm implements Form{
 		$kills = (int) ($this->stats["kills"] ?? 0);
 		$deaths = (int) ($this->stats["deaths"] ?? 0);
 		$faction = $this->member === null ? "§7No faction" : "§6" . $this->member["faction_name"] . " §7(" . $this->member["rank"] . ")";
-		$rank = strtoupper((string) ($this->stats["rank"] ?? "member"));
+		$rankKey = strtolower((string) ($this->stats["rank"] ?? "member"));
+		$rank = strtoupper($rankKey);
+		$coinMultiplier = max(0.0, min(5.0, (float) $this->plugin->getConfig()->getNested("ranks." . $rankKey . ".coin-multiplier", 1.0)));
 		$content = implode("\n", [
 			"§7Rank: §f{$rank} §8• §7Faction: {$faction}",
+			"§7Coin reward boost: §a×" . number_format($coinMultiplier, 2),
 			"§6Lifetime PvP",
 			"§7Kills: §c{$kills}   §7Deaths: §c{$deaths}   §7K/D: §f" . number_format($kills / max(1, $deaths), 2),
 			"§7Best streak: §e" . (int) ($this->stats["best_streak"] ?? 0),
