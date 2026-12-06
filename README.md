@@ -27,7 +27,7 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 ## Setup and safety
 
 - Permissions are declared in `plugin.yml`; server operators can assign individual permissions through a permissions plugin.
-- Faction claims protect block breaking, placement, and interaction. Claims are stored by world and chunk.
+- Faction claims protect block breaking, placement, interaction, bucket use, fire spread, and explosion damage. Claims are stored by world and chunk.
 - Staff actions and faction create/disband events are written to the SQLite audit log. Operators can review recent entries with `/stafflogs`.
 - Configure the sidebar, economy, daily reward, mission target, safe spawn radius, knockback, ranks and announcement text in `resources/config.yml` before first start.
 - Back up `plugin_data/EmberfrontFactions/emberfront.sqlite3` before server upgrades.
