@@ -30,6 +30,7 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 - Permissions are declared in `plugin.yml`; server operators can assign individual permissions through a permissions plugin.
 - Faction claims protect block breaking, placement, interaction, bucket use, fire spread, and explosion damage. Claims are stored by world and chunk.
 - PvP kill streaks award configurable coin bonuses at 5, 10, and 25 kills; change `pvp.killstreak-rewards` in the config.
+- Combat tags block `/spawn`, `/arena join` and `/f home` until the tag expires; logging out during a tag records a death and power loss.
 - Season name is configurable under `season.name`; staff can reset seasonal stats with `/season reset <new name>`.
 - Staff actions and faction create/disband events are written to the SQLite audit log. Operators can review recent entries with `/stafflogs`.
 - Configure the sidebar, economy, daily reward, mission target, safe spawn radius, knockback, rank prefixes/colors/coin multipliers/permissions and announcement text in `resources/config.yml` before first start. Configured rank coin multipliers apply to this plugin's daily, mission, PvP, crate, mob, farming and Auction House seller rewards.
