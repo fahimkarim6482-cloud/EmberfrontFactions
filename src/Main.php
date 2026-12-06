@@ -251,7 +251,9 @@ final class Main extends PluginBase{
 			$coins=(int)$this->getConfig()->getNested("daily.coins",100); $this->database->execute("UPDATE players SET coins=coins+?,last_daily=? WHERE uuid=?",[$coins,$today,$sender->getUniqueId()->toString()]); $sender->sendMessage("§aDaily reward: +{$coins} coins!"); return true;
 		}
 		if($name === "stats"){
-			if(!$sender instanceof Player){ return true; } $target=isset($args[0])?$this->getServer()->getPlayerExact($args[0]):$sender; if($target===null){$sender->sendMessage("Player must be online.");return true;} $r=$this->database->one("SELECT * FROM players WHERE uuid=?",[$target->getUniqueId()->toString()]);
+			if(!$sender instanceof Player){ return true; }
+			if(!isset($args[0])){ $sender->sendForm(new PlayerProfileForm($this, $sender)); return true; }
+			$target=$this->getServer()->getPlayerExact($args[0]); if($target===null){$sender->sendMessage("Player must be online.");return true;} $r=$this->database->one("SELECT * FROM players WHERE uuid=?",[$target->getUniqueId()->toString()]);
 			$sender->sendMessage("§6Stats: §f{$target->getName()}\n§eKills: §f{$r['kills']} §eDeaths: §f{$r['deaths']} §eK/D: §f" . number_format((int)$r["kills"] / max(1,(int)$r["deaths"]),2) . "\n§eCoins: §f{$r['coins']} §ePower: §f{$r['power']} §eBest streak: §f{$r['best_streak']}"); return true;
 		}
 		if($name === "baltop"){
