@@ -42,6 +42,7 @@ final class ServerListener implements Listener{
 		$player = $event->getPlayer();
 		$this->plugin->touchPlayer($player);
 		$this->plugin->applyRank($player);
+		$this->plugin->scoreboard()->show($player);
 		$event->setJoinMessage("§8[§a+§8] " . $this->plugin->rankPrefix($player) . " §f" . $player->getName());
 		$player->sendMessage("§8§m--------------------------------");
 		$player->sendMessage("§6Welcome to §f" . $this->plugin->getConfig()->get("server-name", "EMBERFRONT") . " §6Factions SMP");
@@ -52,6 +53,7 @@ final class ServerListener implements Listener{
 	public function onQuit(PlayerQuitEvent $event) : void{
 		$player = $event->getPlayer();
 		$this->plugin->handleQuit($player);
+		$this->plugin->scoreboard()->remove($player);
 		$this->plugin->removeRank($player);
 		$event->setQuitMessage("§8[§c-§8] " . $this->plugin->rankPrefix($player) . " §f" . $player->getName());
 	}

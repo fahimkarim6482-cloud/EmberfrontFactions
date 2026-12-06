@@ -17,6 +17,7 @@ use Ramsey\Uuid\Uuid;
 final class Main extends PluginBase{
 	private Database $database;
 	private FactionService $factionService;
+	private ScoreboardService $scoreboardService;
 	/** @var array<string, PermissionAttachment> */
 	private array $rankAttachments = [];
 	/** @var array<string, int> */
@@ -27,11 +28,13 @@ final class Main extends PluginBase{
 	private array $frozen = [];
 	private int $announcementIndex = 0;
 	private int $lastAnnouncementAt = 0;
+	private int $scoreboardRefreshCounter = 0;
 
 	protected function onEnable() : void{
 		$this->saveDefaultConfig();
 		$this->database = new Database($this->getDataFolder() . "emberfront.sqlite3");
 		$this->factionService = new FactionService($this, $this->database);
+		$this->scoreboardService = new ScoreboardService($this);
 		$this->getServer()->getPluginManager()->registerEvents(new ServerListener($this), $this);
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(function() : void{
 			$now = time();
@@ -40,8 +43,10 @@ final class Main extends PluginBase{
 			}
 			foreach($this->getServer()->getOnlinePlayers() as $player){
 				$tagged = max(0, ($this->combatUntil[$player->getUniqueId()->toString()] ?? 0) - $now);
-				$player->sendTip($tagged > 0 ? "§cCombat tagged: {$tagged}s §8| §f" . $this->getConfig()->get("server-name", "EMBERFRONT") : "§6" . $this->getConfig()->get("server-name", "EMBERFRONT") . " §8• §f/f help §8• §f/daily");
+				if($tagged > 0){ $player->sendTip("§cCombat tagged: {$tagged}s §8| §fDo not log out!"); }
+				if($this->scoreboardRefreshCounter % 5 === 0){ $this->scoreboardService->update($player); }
 			}
+			++$this->scoreboardRefreshCounter;
 			$interval = max(0, (int) $this->getConfig()->getNested("announcements.interval-seconds", 300));
 			if($interval > 0 && $now - $this->lastAnnouncementAt >= $interval){
 				$lines = $this->getConfig()->getNested("announcements.lines", []);
@@ -54,9 +59,15 @@ final class Main extends PluginBase{
 		$this->getLogger()->info("Factions SMP systems loaded.");
 	}
 
-	protected function onDisable() : void{ if(isset($this->database)){ $this->database->close(); } }
+	protected function onDisable() : void{
+		if(isset($this->scoreboardService)){
+			foreach($this->getServer()->getOnlinePlayers() as $player){ $this->scoreboardService->remove($player); }
+		}
+		if(isset($this->database)){ $this->database->close(); }
+	}
 	public function db() : Database{ return $this->database; }
 	public function factions() : FactionService{ return $this->factionService; }
+	public function scoreboard() : ScoreboardService{ return $this->scoreboardService; }
 	public function uuidFromString(string $uuid) : \Ramsey\Uuid\UuidInterface{ return Uuid::fromString($uuid); }
 	public function isFrozen(Player $player) : bool{ return $this->frozen[$player->getUniqueId()->toString()] ?? false; }
 
