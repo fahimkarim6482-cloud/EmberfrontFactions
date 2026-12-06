@@ -40,6 +40,9 @@ commands:
   baltop:
     description: View the richest players.
     permission: emberfront.command.economy
+  killtop:
+    description: View the top PvP players by kills.
+    permission: emberfront.command.economy
   shop:
     description: View shop commands.
     permission: emberfront.command.economy

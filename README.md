@@ -19,7 +19,7 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 
 - Factions: `/f create`, `/f invite`, `/f accept`, `/f kick`, `/f leave`, `/f disband`, `/f promote`, `/f leader`, `/f claim`, `/f unclaim`, `/f unclaimall`, `/f sethome`, `/f home`, `/f ally`, `/f enemy`, `/f neutral`, `/f info`, `/f top`.
 - Travel: `/spawn`, `/setspawn`, `/arena`, `/setarena`.
-- Economy: `/balance`, `/pay`, `/daily`, `/shop`, `/buy bread|iron_ingot|gold_ingot [count]`, `/sell` while holding a supported crop or ingot, `/ah`, `/ah sell <price>`, `/ah buy <id>`, `/ah cancel <id>`, `/baltop`.
+- Economy: `/balance`, `/pay`, `/daily`, `/shop`, `/buy bread|iron_ingot|gold_ingot [count]`, `/sell` while holding a supported crop or ingot, `/ah`, `/ah sell <price>`, `/ah buy <id>`, `/ah cancel <id>`, `/baltop`, `/killtop`.
 - Progress and rewards: `/stats [online-player]`, `/mission`, `/mission claim`, `/crate`.
 - Staff: `/setrank`, `/keygive <online-player> [count]`, `/ban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/kick`, `/freeze`, `/unfreeze`, `/stafflogs [1-20]`, `/announce`.
 - Help: `/menu`, `/f help`.
