@@ -26,6 +26,8 @@ final class Main extends PluginBase{
 	private array $lastAttacker = [];
 	/** @var array<string, bool> */
 	private array $frozen = [];
+	/** @var array<string, bool> */
+	private array $factionChat = [];
 	private int $announcementIndex = 0;
 	private int $lastAnnouncementAt = 0;
 	private int $scoreboardRefreshCounter = 0;
@@ -70,6 +72,29 @@ final class Main extends PluginBase{
 	public function scoreboard() : ScoreboardService{ return $this->scoreboardService; }
 	public function uuidFromString(string $uuid) : \Ramsey\Uuid\UuidInterface{ return Uuid::fromString($uuid); }
 	public function isFrozen(Player $player) : bool{ return $this->frozen[$player->getUniqueId()->toString()] ?? false; }
+	public function isFactionChatEnabled(Player $player) : bool{ return $this->factionChat[$player->getUniqueId()->toString()] ?? false; }
+	public function toggleFactionChat(Player $player) : string{
+		$uuid = $player->getUniqueId()->toString();
+		if($this->factionService->member($uuid) === null){
+			unset($this->factionChat[$uuid]);
+			return "Join a faction before using faction chat.";
+		}
+		$this->factionChat[$uuid] = !$this->isFactionChatEnabled($player);
+		return $this->factionChat[$uuid] ? "Faction chat enabled. Your messages now go to faction members." : "Faction chat disabled. Your messages now go to public chat.";
+	}
+	public function sendFactionChat(Player $player, string $message) : void{
+		$member = $this->factionService->member($player->getUniqueId()->toString());
+		if($member === null){
+			unset($this->factionChat[$player->getUniqueId()->toString()]);
+			$player->sendMessage("§cYou left your faction, so faction chat was turned off.");
+			return;
+		}
+		$line = "§8[§6F§8] " . $this->rankPrefix($player) . " §f" . $player->getName() . " §8» " . $this->rankColor($player) . $message;
+		foreach($this->database->all("SELECT uuid FROM faction_members WHERE faction_id = ?", [$member["faction_id"]]) as $row){
+			$recipient = $this->getServer()->getPlayerByUUID($this->uuidFromString($row["uuid"]));
+			$recipient?->sendMessage($line);
+		}
+	}
 
 	public function touchPlayer(Player $player) : void{
 		$uuid = $player->getUniqueId()->toString();
@@ -138,7 +163,7 @@ final class Main extends PluginBase{
 			if($killer !== ""){ $this->rewardPlayerKill($killer, $uuid); }
 			$this->getServer()->broadcastMessage("§c{$player->getName()} combat-logged and lost power.");
 		}
-		unset($this->combatUntil[$uuid], $this->lastAttacker[$uuid], $this->frozen[$uuid]);
+		unset($this->combatUntil[$uuid], $this->lastAttacker[$uuid], $this->frozen[$uuid], $this->factionChat[$uuid]);
 	}
 	public function recordPlayerDeath(Player $victim) : void{
 		$uuid = $victim->getUniqueId()->toString();
@@ -180,12 +205,13 @@ final class Main extends PluginBase{
 			$target = isset($a[0]) ? $this->getServer()->getPlayerExact($a[0]) : null;
 			$message = match($sub){
 				"create" => $this->factionService->create($sender, $a[0] ?? ""), "invite" => $target ? $this->factionService->invite($sender, $target) : "Player must be online.",
+				"chat" => $this->toggleFactionChat($sender),
 				"accept" => $this->factionService->accept($sender), "leave" => $this->factionService->leave($sender), "kick" => $target ? $this->factionService->kick($sender, $target) : "Player must be online.",
 				"promote" => $target ? $this->factionService->promote($sender, $target) : "Player must be online.", "leader" => $target ? $this->factionService->promote($sender, $target, true) : "Player must be online.",
 				"claim" => $this->factionService->claim($sender), "unclaim" => $this->factionService->unclaim($sender), "unclaimall" => $this->factionService->unclaim($sender, true),
 				"sethome" => $this->factionService->setHome($sender), "home" => $this->factionService->teleportHome($sender), "disband" => $this->factionService->disband($sender),
 				"ally", "enemy", "neutral" => $this->factionService->relation($sender, $a[0] ?? "", $sub),
-				"top" => $this->factionTop(), "info" => $this->factionInfo($a[0] ?? ""), "help" => "§6/f create|invite|accept|kick|leave|disband|promote|leader|claim|unclaim|sethome|home|ally|enemy|neutral|info|top", default => "Unknown faction command. Use /f help."
+				"top" => $this->factionTop(), "info" => $this->factionInfo($a[0] ?? ""), "help" => "§6/f create|invite|accept|kick|leave|disband|promote|leader|claim|unclaim|sethome|home|chat|ally|enemy|neutral|info|top", default => "Unknown faction command. Use /f help."
 			};
 			$sender->sendMessage($message); return true;
 		}

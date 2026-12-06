@@ -75,6 +75,11 @@ final class ServerListener implements Listener{
 			}
 			$this->plugin->db()->execute("DELETE FROM punishments WHERE name = ? AND kind = 'mute'", [strtolower($player->getName())]);
 		}
+		if($this->plugin->isFactionChatEnabled($player)){
+			$event->cancel();
+			$this->plugin->sendFactionChat($player, $event->getMessage());
+			return;
+		}
 		$member = $this->plugin->factions()->member($player->getUniqueId()->toString());
 		$faction = $member !== null ? "§6[" . $member["faction_name"] . "] " : "";
 		$prefix = $this->plugin->rankPrefix($player);
