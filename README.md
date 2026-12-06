@@ -1,0 +1,39 @@
+# Emberfront Factions SMP
+
+A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent factions, protected claims, PvP tracking, coins, daily rewards, basic shop commands, staff tools, and player stats.
+
+## Requirements
+
+- PocketMine-MP 5 with the SQLite3 PHP extension available.
+- A world configured and loaded by PocketMine-MP.
+- Bedrock clients connect through PocketMine-MP's normal Bedrock server support.
+
+## Install
+
+1. Copy this plugin folder into the server's `plugins` folder when using DevTools, or package `plugin.yml`, `resources/config.yml`, and `src/` into a `.phar` with a PocketMine-MP compatible plugin packager.
+2. Start the server once to create `plugin_data/EmberfrontFactions/config.yml` and its SQLite database.
+3. In game, use `/setspawn` to save the lobby location and `/setarena` to save the arena destination.
+4. Add staff ranks with `/setrank <online-player> helper|moderator|admin|owner`.
+
+## Commands
+
+- Factions: `/f create`, `/f invite`, `/f accept`, `/f kick`, `/f leave`, `/f disband`, `/f promote`, `/f leader`, `/f claim`, `/f unclaim`, `/f unclaimall`, `/f sethome`, `/f home`, `/f ally`, `/f enemy`, `/f neutral`, `/f info`, `/f top`.
+- Travel: `/spawn`, `/setspawn`, `/arena`, `/setarena`.
+- Economy: `/balance`, `/pay`, `/daily`, `/shop`, `/buy bread|iron_ingot|gold_ingot [count]`, `/sell` while holding a supported crop or ingot, `/ah`, `/ah sell <price>`, `/ah buy <id>`, `/ah cancel <id>`, `/baltop`.
+- Progress and rewards: `/stats [online-player]`, `/mission`, `/mission claim`, `/crate`.
+- Staff: `/setrank`, `/keygive <online-player> [count]`, `/ban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/kick`, `/freeze`, `/unfreeze`, `/announce`.
+- Help: `/menu`, `/f help`.
+
+## Setup and safety
+
+- Permissions are declared in `plugin.yml`; server operators can assign individual permissions through a permissions plugin.
+- Faction claims protect block breaking, placement, and interaction. Claims are stored by world and chunk.
+- Staff actions and faction create/disband events are written to the SQLite audit log.
+- Configure economy, daily reward, mission target, safe spawn radius, ranks and announcement text in `resources/config.yml` before first start.
+- Back up `plugin_data/EmberfrontFactions/emberfront.sqlite3` before server upgrades.
+
+## Current scope
+
+This is a self-contained starting gameplay plugin, not a complete network package. It includes a text-command auction house and coin crate rewards, but not a maintained anti-cheat, GUI forms, NPC game selectors, a native sidebar scoreboard, seasonal resets, or an arena queue. Use separately maintained plugins that explicitly support your exact PocketMine-MP release for those systems. Rank labels and permissions work here, but this plugin does not include a web store or purchase verification.
+
+PocketMine-MP plugins run on the server main thread; this plugin uses SQLite for a small server and is not benchmarked for large networks. Take backups and verify compatibility on a staging server before using it for a live season.
