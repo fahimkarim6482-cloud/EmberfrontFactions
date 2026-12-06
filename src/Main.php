@@ -171,7 +171,11 @@ final class Main extends PluginBase{
 			};
 			$sender->sendMessage($message); return true;
 		}
-		if($name === "menu"){ $sender->sendMessage("§6§lEMBERFRONT §r§8• §fFactions SMP\n§e/f help §7Faction commands\n§e/daily §7Daily coins\n§e/mission §7Daily mission\n§e/shop §7Buy supplies\n§e/ah §7Auction House\n§e/stats §7Your stats\n§e/spawn §7Return to spawn"); return true; }
+		if($name === "menu"){
+			if(!$sender instanceof Player){ $sender->sendMessage("Use this command in game."); return true; }
+			$sender->sendForm(new MenuForm($this));
+			return true;
+		}
 		if($name === "spawn"){
 			if(!$sender instanceof Player){ $sender->sendMessage("Use in game."); return true; }
 			$s = $this->getConfig()->get("spawn", null); if(!is_array($s)){ $sender->sendMessage("§cSpawn is not set. An admin can use /setspawn."); return true; }
