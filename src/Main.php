@@ -155,6 +155,7 @@ final class Main extends PluginBase{
 		$this->combatUntil[$attacker->getUniqueId()->toString()] = time() + $duration;
 		$this->lastAttacker[$victim->getUniqueId()->toString()] = $attacker->getUniqueId()->toString();
 	}
+	public function isCombatTagged(Player $player) : bool{ return ($this->combatUntil[$player->getUniqueId()->toString()] ?? 0) > time(); }
 	public function handleQuit(Player $player) : void{
 		$uuid = $player->getUniqueId()->toString();
 		if(($this->combatUntil[$uuid] ?? 0) > time()){
@@ -232,6 +233,7 @@ final class Main extends PluginBase{
 		}
 		if($name === "spawn"){
 			if(!$sender instanceof Player){ $sender->sendMessage("Use in game."); return true; }
+			if($this->isCombatTagged($sender)){ $sender->sendMessage("§cYou cannot teleport while combat tagged."); return true; }
 			$s = $this->getConfig()->get("spawn", null); if(!is_array($s)){ $sender->sendMessage("§cSpawn is not set. An admin can use /setspawn."); return true; }
 			$world = $this->getServer()->getWorldManager()->getWorldByName((string) $s["world"]); if($world === null){ $sender->sendMessage("§cSpawn world is not loaded."); return true; }
 			$sender->teleport(new Location((float)$s["x"], (float)$s["y"], (float)$s["z"], $world, (float)($s["yaw"] ?? 0), (float)($s["pitch"] ?? 0))); return true;
@@ -244,6 +246,7 @@ final class Main extends PluginBase{
 		if($name === "arena"){
 			if(!$sender instanceof Player){ $sender->sendMessage("Use this command in game."); return true; }
 			if(strtolower($args[0] ?? "") !== "join") { $sender->sendForm(new ArenaForm($this)); return true; }
+			if($this->isCombatTagged($sender)){ $sender->sendMessage("§cYou cannot teleport while combat tagged."); return true; }
 			$s = $this->getConfig()->get("arena", null); if(!is_array($s)){ $sender->sendMessage("§cArena isn't set. Ask staff to use /setarena."); return true; }
 			$world = $this->getServer()->getWorldManager()->getWorldByName((string)$s["world"]); if($world === null){ $sender->sendMessage("§cArena world isn't loaded. Ask staff to check the arena setup."); return true; }
 			$sender->teleport(new Position((float)$s["x"],(float)$s["y"],(float)$s["z"],$world)); $sender->sendMessage("§aTeleported to the PvP arena."); return true;

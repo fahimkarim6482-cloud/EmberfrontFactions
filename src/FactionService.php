@@ -214,6 +214,9 @@ final class FactionService{
 	}
 
 	public function teleportHome(Player $player) : string{
+		if($this->plugin->isCombatTagged($player)){
+			return "§cYou cannot teleport while combat tagged.";
+		}
 		$member = $this->member($player->getUniqueId()->toString());
 		if($member === null){
 			return "You are not in a faction.";
