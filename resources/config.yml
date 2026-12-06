@@ -1,0 +1,46 @@
+# Emberfront Factions SMP settings
+server-name: "EMBERFRONT"
+economy:
+  starting-coins: 250
+  kill-reward: 20
+  mob-reward: 2
+  farm-coin-per-crop: 1
+power-regeneration-per-day: 1
+death-power-loss: 1
+daily:
+  coins: 100
+mission:
+  kills: 5
+  reward: 250
+pvp:
+  enabled: true
+  combat-tag-seconds: 15
+  spawn-safe-radius: 12
+announcements:
+  interval-seconds: 300
+  lines:
+    - "Use /f help to build your faction."
+    - "Protect your base by claiming land with /f claim."
+    - "Claim your daily coins with /daily."
+shop:
+  items:
+    bread: 8
+    iron_ingot: 25
+    gold_ingot: 50
+    wheat: 2
+    carrot: 3
+    potato: 3
+crate-rewards: [250, 500, 1000, 2500]
+spawn: null
+arena: null
+ranks:
+  member: {prefix: "§7[MEMBER]", color: "§f", coin-multiplier: 1.0, permissions: []}
+  vip: {prefix: "§a[VIP]", color: "§a", coin-multiplier: 1.1, permissions: []}
+  mvp: {prefix: "§b[MVP]", color: "§b", coin-multiplier: 1.15, permissions: []}
+  elite: {prefix: "§5[ELITE]", color: "§d", coin-multiplier: 1.2, permissions: []}
+  legend: {prefix: "§6[LEGEND]", color: "§6", coin-multiplier: 1.25, permissions: []}
+  youtube: {prefix: "§c[YOUTUBE]", color: "§f", coin-multiplier: 1.0, permissions: []}
+  helper: {prefix: "§a[HELPER]", color: "§f", coin-multiplier: 1.0, permissions: ["obbyframe.staff.moderate"]}
+  moderator: {prefix: "§2[MODERATOR]", color: "§f", coin-multiplier: 1.0, permissions: ["obbyframe.staff.moderate"]}
+  admin: {prefix: "§c[ADMIN]", color: "§f", coin-multiplier: 1.0, permissions: ["obbyframe.staff.moderate", "obbyframe.admin.rank", "obbyframe.admin.announce"]}
+  owner: {prefix: "§4[OWNER]", color: "§f", coin-multiplier: 1.0, permissions: ["obbyframe.staff.moderate", "obbyframe.admin.rank", "obbyframe.admin.announce"]}
