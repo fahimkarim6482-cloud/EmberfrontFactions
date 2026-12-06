@@ -34,6 +34,6 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 
 ## Current scope
 
-This is a self-contained starting gameplay plugin, not a complete network package. It includes a text-command auction house and coin crate rewards, but not a maintained anti-cheat, GUI forms, NPC game selectors, a native sidebar scoreboard, seasonal resets, or an arena queue. Use separately maintained plugins that explicitly support your exact PocketMine-MP release for those systems. Rank labels and permissions work here, but this plugin does not include a web store or purchase verification.
+This is a self-contained starting gameplay plugin, not a complete network package. `/menu` uses Bedrock's native form UI, and the auction house and crates use text commands. It does not include a maintained anti-cheat, NPC game selectors, a native sidebar scoreboard, seasonal resets, or an arena queue. Use separately maintained plugins that explicitly support your exact PocketMine-MP release for those systems. Rank labels and permissions work here, but this plugin does not include a web store or purchase verification.
 
 PocketMine-MP plugins run on the server main thread; this plugin uses SQLite for a small server and is not benchmarked for large networks. Take backups and verify compatibility on a staging server before using it for a live season.
