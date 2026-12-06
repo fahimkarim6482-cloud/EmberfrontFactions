@@ -318,6 +318,10 @@ final class Main extends PluginBase{
 			if($sub==="cancel"){
 				if(!$sender instanceof Player||!isset($args[1])||!ctype_digit($args[1])){$sender->sendMessage("Usage: /ah cancel <listing-id>");return true;}$id=(int)$args[1];$listing=$this->database->one("SELECT * FROM auctions WHERE id=? AND seller_uuid=?",[$id,$sender->getUniqueId()->toString()]);if($listing===null){$sender->sendMessage("§cYour listing wasn't found.");return true;}try{$root=(new \\pocketmine\\nbt\\LittleEndianNbtSerializer())->read(base64_decode((string)$listing["item_nbt"],true));$item=\\pocketmine\\item\\Item::nbtDeserialize($root->mustGetCompoundTag());}catch(\\Throwable){$sender->sendMessage("§cItem data could not be read; listing kept safe.");return true;}if(!$sender->getInventory()->canAddItem($item)){$sender->sendMessage("§cMake room in your inventory first.");return true;}$this->database->execute("DELETE FROM auctions WHERE id=?",[$id]);$sender->getInventory()->addItem($item);$sender->sendMessage("§aListing cancelled and item returned.");return true;
 			}
+			if($sender instanceof Player){
+				$sender->sendForm(new AuctionHouseForm($this));
+				return true;
+			}
 			$rows=$this->database->all("SELECT id,seller_name,item_name,item_count,price FROM auctions ORDER BY created_at DESC LIMIT 10");$sender->sendMessage("§6Auction House §8• §f/ah sell <price>, /ah buy <id>, /ah cancel <id>");foreach($rows as $r){$sender->sendMessage("§e#{$r['id']} §f{$r['item_count']}x {$r['item_name']} §8• §7{$r['seller_name']} §8• §6{$r['price']} coins");}return true;
 		}
 		if($name === "crate"){
