@@ -194,7 +194,13 @@ final class Main extends PluginBase{
 		foreach($drops as $item){ if(in_array($item->getTypeId(), [59, 141, 142, 244], true)){ $income += $item->getCount(); } }
 		if($income > 0){ $this->credit($player, $income * (int) $this->getConfig()->getNested("economy.farm-coin-per-crop", 1)); }
 	}
-	public function credit(Player $player, int $amount) : void{ $this->database->execute("UPDATE players SET coins = coins + ? WHERE uuid = ?", [max(0, $amount), $player->getUniqueId()->toString()]); }
+	public function credit(Player $player, int $amount) : void{
+		$row = $this->database->one("SELECT rank FROM players WHERE uuid = ?", [$player->getUniqueId()->toString()]);
+		$rank = strtolower((string) ($row["rank"] ?? "member"));
+		$multiplier = (float) $this->getConfig()->getNested("ranks." . $rank . ".coin-multiplier", 1.0);
+		$reward = (int) floor(max(0, $amount) * max(0.0, min(5.0, $multiplier)));
+		$this->database->execute("UPDATE players SET coins = coins + ? WHERE uuid = ?", [$reward, $player->getUniqueId()->toString()]);
+	}
 	public function crateKeys(Player $player) : int{ return (int) ($this->database->one("SELECT crate_keys FROM players WHERE uuid = ?", [$player->getUniqueId()->toString()])["crate_keys"] ?? 0); }
 	private function coins(string $uuid) : int{ return (int) ($this->database->one("SELECT coins FROM players WHERE uuid = ?", [$uuid])["coins"] ?? 0); }
 
