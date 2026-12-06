@@ -16,6 +16,8 @@ pvp:
   enabled: true
   combat-tag-seconds: 15
   spawn-safe-radius: 12
+  knockback-force: 0.42
+  vertical-knockback-limit: 0.4
 announcements:
   interval-seconds: 300
   lines:
