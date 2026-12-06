@@ -21,7 +21,7 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 - Travel: `/spawn`, `/setspawn`, `/arena`, `/setarena`.
 - Economy and profile: `/balance`, `/pay`, `/daily`, `/shop`, `/buy bread|iron_ingot|gold_ingot [count]`, `/sell` while holding a supported crop or ingot, `/ah` (Bedrock browse and buy form), `/ah sell [price]` (opens a Bedrock price form when omitted), `/ah buy <id>`, `/ah cancel <id>`, `/baltop`, `/killtop`, `/stats` (Bedrock player profile), `/stats <online-player>`.
 - Seasons: `/season top`; staff with `emberfront.admin.season` can start a fresh season with `/season reset <new name>`. This resets seasonal PvP stats while keeping lifetime stats.
-- Progress and rewards: `/mission`, `/mission claim`, `/crate`.
+- Progress and rewards: `/mission` opens the Bedrock mission progress and claim form, `/mission claim` claims by command, `/crate`.
 - Staff: `/setrank`, `/keygive <online-player> [count]`, `/ban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/kick`, `/freeze`, `/unfreeze`, `/stafflogs [1-20]`, `/announce`.
 - Help: `/menu`, `/f help`.
 
