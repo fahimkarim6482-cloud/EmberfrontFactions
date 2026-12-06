@@ -253,6 +253,18 @@ final class Main extends PluginBase{
 		if($name === "setrank"){
 			$target=isset($args[0])?$this->getServer()->getPlayerExact($args[0]):null;$rank=strtolower($args[1]??"");$allowed=["member","vip","mvp","elite","legend","youtube","helper","moderator","admin","owner"];if(!$sender->hasPermission("emberfront.admin.rank")||$target===null||!in_array($rank,$allowed,true)){$sender->sendMessage("Usage: /setrank <online player> <rank>");return true;}$this->database->execute("UPDATE players SET rank=? WHERE uuid=?",[$rank,$target->getUniqueId()->toString()]);$this->applyRank($target);$this->audit($sender->getName(),"rank.set",$target->getName()."=".$rank);$sender->sendMessage("§aRank updated.");$target->sendMessage("§aYour rank is now ".strtoupper($rank).".");return true;
 		}
+		if($name === "stafflogs"){
+			if(!$sender->hasPermission("emberfront.staff.logs")){ $sender->sendMessage("§cNo permission."); return true; }
+			$limit = max(1, min(20, (int) ($args[0] ?? 10)));
+			$rows = $this->database->all("SELECT actor, action, details, created_at FROM audit_log ORDER BY id DESC LIMIT " . $limit);
+			$sender->sendMessage("§6Recent staff and server actions:");
+			if($rows === []){ $sender->sendMessage("§7No audit entries yet."); return true; }
+			foreach($rows as $row){
+				$time = date("m-d H:i", (int) $row["created_at"]);
+				$sender->sendMessage("§8[{$time}] §e{$row['actor']} §7{$row['action']} §f{$row['details']}");
+			}
+			return true;
+		}
 		if(in_array($name,["ban","unban","mute","unmute","warn","kick","freeze","unfreeze"],true)){
 			if(!$sender->hasPermission("emberfront.staff.moderate")){ $sender->sendMessage("§cNo permission.");return true; }$targetName=strtolower($args[0]??"");if($targetName===""){$sender->sendMessage("Usage: /{$name} <player> [reason]");return true;}$target=$this->getServer()->getPlayerExact($targetName);$reason=implode(" ",array_slice($args,1))?:"No reason provided";$staff=$sender->getName();
 			if($name==="kick"){if($target){$target->kick("§cKicked: {$reason}");}$this->audit($staff,"kick",$targetName." ".$reason);$sender->sendMessage("§eKick recorded.");return true;}
