@@ -203,6 +203,7 @@ final class Main extends PluginBase{
 			if(!$sender instanceof Player){ $sender->sendMessage("Use this command in game."); return true; }
 			$sub = strtolower($args[0] ?? "help"); $a = array_slice($args, 1);
 			if($sub === "create" && !isset($a[0])){ $sender->sendForm(new FactionCreateForm()); return true; }
+			if($sub === "invite" && !isset($a[0])){ $sender->sendForm(new FactionInviteForm($this, $sender)); return true; }
 			$target = isset($a[0]) ? $this->getServer()->getPlayerExact($a[0]) : null;
 			$message = match($sub){
 				"create" => $this->factionService->create($sender, $a[0] ?? ""), "invite" => $target ? $this->factionService->invite($sender, $target) : "Player must be online.",
