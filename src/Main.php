@@ -236,8 +236,11 @@ final class Main extends PluginBase{
 			$this->getConfig()->set($path, ["world"=>$sender->getWorld()->getFolderName(),"x"=>$p->x,"y"=>$p->y,"z"=>$p->z,"yaw"=>$sender->getLocation()->getYaw(),"pitch"=>$sender->getLocation()->getPitch()]); $this->getConfig()->save(); $sender->sendMessage("§a" . ucfirst($path) . " location saved."); return true;
 		}
 		if($name === "arena"){
-			$s = $this->getConfig()->get("arena", null); if(!is_array($s)){ $sender->sendMessage("§cArena isn't set. Use /setarena."); return true; }
-			$world = $this->getServer()->getWorldManager()->getWorldByName((string)$s["world"]); if($sender instanceof Player && $world !== null){ $sender->teleport(new Position((float)$s["x"],(float)$s["y"],(float)$s["z"],$world)); } return true;
+			if(!$sender instanceof Player){ $sender->sendMessage("Use this command in game."); return true; }
+			if(strtolower($args[0] ?? "") !== "join") { $sender->sendForm(new ArenaForm($this)); return true; }
+			$s = $this->getConfig()->get("arena", null); if(!is_array($s)){ $sender->sendMessage("§cArena isn't set. Ask staff to use /setarena."); return true; }
+			$world = $this->getServer()->getWorldManager()->getWorldByName((string)$s["world"]); if($world === null){ $sender->sendMessage("§cArena world isn't loaded. Ask staff to check the arena setup."); return true; }
+			$sender->teleport(new Position((float)$s["x"],(float)$s["y"],(float)$s["z"],$world)); $sender->sendMessage("§aTeleported to the PvP arena."); return true;
 		}
 		if($name === "balance" || $name === "bal"){
 			if(!$sender instanceof Player){ $sender->sendMessage("Use in game."); return true; }
