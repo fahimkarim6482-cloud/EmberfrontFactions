@@ -83,6 +83,12 @@ final class Database{
 		foreach($schema as $sql){
 			$this->connection->exec($sql);
 		}
+		$playerColumns = array_column($this->all("PRAGMA table_info(players)"), "name");
+		foreach(["season_kills", "season_deaths"] as $column){
+			if(!in_array($column, $playerColumns, true)){
+				$this->connection->exec("ALTER TABLE players ADD COLUMN {$column} INTEGER NOT NULL DEFAULT 0");
+			}
+		}
 	}
 
 	/** @param array<int, mixed> $parameters */

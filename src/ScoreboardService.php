@@ -34,7 +34,7 @@ final class ScoreboardService{
 			return;
 		}
 		$uuid = $player->getUniqueId()->toString();
-		$row = $this->plugin->db()->one("SELECT coins, kills, deaths, power, rank FROM players WHERE uuid = ?", [$uuid]);
+		$row = $this->plugin->db()->one("SELECT coins, kills, deaths, season_kills, power, rank FROM players WHERE uuid = ?", [$uuid]);
 		if($row === null){
 			return;
 		}
@@ -46,6 +46,7 @@ final class ScoreboardService{
 			"§7Faction: " . $faction,
 			"§7Coins: §6" . number_format((int) $row["coins"]),
 			"§7Kills: §c" . (int) $row["kills"],
+			"§7Season Kills: §d" . (int) $row["season_kills"],
 			"§7Deaths: §c" . (int) $row["deaths"],
 			"§7Power: §e" . (int) $row["power"] . "/10",
 			"§7Online: §a" . count($this->plugin->getServer()->getOnlinePlayers())

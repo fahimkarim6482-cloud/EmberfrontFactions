@@ -133,7 +133,7 @@ final class Main extends PluginBase{
 	public function handleQuit(Player $player) : void{
 		$uuid = $player->getUniqueId()->toString();
 		if(($this->combatUntil[$uuid] ?? 0) > time()){
-			$this->database->execute("UPDATE players SET deaths = deaths + 1, streak = 0, power = MAX(0, power - ?) WHERE uuid = ?", [(int) $this->getConfig()->get("death-power-loss", 1), $uuid]);
+			$this->database->execute("UPDATE players SET deaths = deaths + 1, season_deaths = season_deaths + 1, streak = 0, power = MAX(0, power - ?) WHERE uuid = ?", [(int) $this->getConfig()->get("death-power-loss", 1), $uuid]);
 			$killer = $this->lastAttacker[$uuid] ?? "";
 			if($killer !== ""){ $this->rewardPlayerKill($killer, $uuid); }
 			$this->getServer()->broadcastMessage("§c{$player->getName()} combat-logged and lost power.");
@@ -142,7 +142,7 @@ final class Main extends PluginBase{
 	}
 	public function recordPlayerDeath(Player $victim) : void{
 		$uuid = $victim->getUniqueId()->toString();
-		$this->database->execute("UPDATE players SET deaths = deaths + 1, streak = 0, power = MAX(0, power - ?) WHERE uuid = ?", [(int) $this->getConfig()->get("death-power-loss", 1), $uuid]);
+		$this->database->execute("UPDATE players SET deaths = deaths + 1, season_deaths = season_deaths + 1, streak = 0, power = MAX(0, power - ?) WHERE uuid = ?", [(int) $this->getConfig()->get("death-power-loss", 1), $uuid]);
 		$killer = $this->lastAttacker[$uuid] ?? "";
 		if($killer !== ""){ $this->rewardPlayerKill($killer, $uuid); }
 		unset($this->combatUntil[$uuid], $this->lastAttacker[$uuid]);
@@ -152,7 +152,7 @@ final class Main extends PluginBase{
 		$row = $this->database->one("SELECT rank FROM players WHERE uuid = ?", [$killer]);
 		$multiplier = (float) $this->getConfig()->getNested("ranks." . strtolower((string) ($row["rank"] ?? "member")) . ".coin-multiplier", 1.0);
 		$reward = (int) floor((int) $this->getConfig()->getNested("economy.kill-reward", 20) * max(1, $multiplier));
-		$this->database->execute("UPDATE players SET kills = kills + 1, streak = streak + 1, best_streak = MAX(best_streak, streak + 1), coins = coins + ?, power = MIN(10, power + 1), mission_kills = mission_kills + 1 WHERE uuid = ?", [$reward, $killer]);
+		$this->database->execute("UPDATE players SET kills = kills + 1, season_kills = season_kills + 1, streak = streak + 1, best_streak = MAX(best_streak, streak + 1), coins = coins + ?, power = MIN(10, power + 1), mission_kills = mission_kills + 1 WHERE uuid = ?", [$reward, $killer]);
 		$streak = (int) ($this->database->one("SELECT streak FROM players WHERE uuid = ?", [$killer])["streak"] ?? 0);
 		$streakRewards = $this->getConfig()->getNested("pvp.killstreak-rewards", [5 => 50, 10 => 150, 25 => 500]);
 		if(is_array($streakRewards) && isset($streakRewards[$streak])){
@@ -235,6 +235,30 @@ final class Main extends PluginBase{
 			if($rows === []){ $sender->sendMessage("§7No player stats are available yet."); return true; }
 			$sender->sendMessage("§6§lTop PvP Players");
 			foreach($rows as $i => $r){ $sender->sendMessage("§e" . ($i + 1) . ". §f{$r['name']} §8• §c{$r['kills']} kills §8• §7{$r['deaths']} deaths §8• §6best streak {$r['best_streak']}"); }
+			return true;
+		}
+		if($name === "season"){
+			$sub = strtolower($args[0] ?? "top");
+			if($sub === "top"){
+				$seasonName = (string) $this->getConfig()->getNested("season.name", "Season 1");
+				$rows = $this->database->all("SELECT name, season_kills, season_deaths FROM players WHERE season_kills > 0 OR season_deaths > 0 ORDER BY season_kills DESC, season_deaths ASC LIMIT 10");
+				$sender->sendMessage("§6§l{$seasonName} PvP Leaderboard");
+				if($rows === []){ $sender->sendMessage("§7No season stats recorded yet."); return true; }
+				foreach($rows as $i => $r){ $sender->sendMessage("§e" . ($i + 1) . ". §f{$r['name']} §8• §c{$r['season_kills']} kills §8• §7{$r['season_deaths']} deaths"); }
+				return true;
+			}
+			if($sub === "reset"){
+				if(!$sender->hasPermission("emberfront.admin.season")){ $sender->sendMessage("§cNo permission."); return true; }
+				$newName = trim(implode(" ", array_slice($args, 1)));
+				if(preg_match('/^[\p{L}\p{N} _.-]{1,32}$/u', $newName) !== 1){ $sender->sendMessage("Use a season name with up to 32 letters, numbers, spaces, dots, underscores, or hyphens."); return true; }
+				$this->database->execute("UPDATE players SET season_kills = 0, season_deaths = 0");
+				$this->getConfig()->setNested("season.name", $newName);
+				$this->saveConfig();
+				$this->audit($sender->getName(), "season.reset", $newName);
+				$this->getServer()->broadcastMessage("§6A new season has started: §e{$newName}§6!");
+				return true;
+			}
+			$sender->sendMessage("Usage: /season top §8| §f/season reset <new name>");
 			return true;
 		}
 		if($name === "shop" || $name === "buy" || $name === "sell"){
