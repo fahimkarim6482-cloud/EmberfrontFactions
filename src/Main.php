@@ -195,6 +195,7 @@ final class Main extends PluginBase{
 		if($income > 0){ $this->credit($player, $income * (int) $this->getConfig()->getNested("economy.farm-coin-per-crop", 1)); }
 	}
 	public function credit(Player $player, int $amount) : void{ $this->database->execute("UPDATE players SET coins = coins + ? WHERE uuid = ?", [max(0, $amount), $player->getUniqueId()->toString()]); }
+	public function crateKeys(Player $player) : int{ return (int) ($this->database->one("SELECT crate_keys FROM players WHERE uuid = ?", [$player->getUniqueId()->toString()])["crate_keys"] ?? 0); }
 	private function coins(string $uuid) : int{ return (int) ($this->database->one("SELECT coins FROM players WHERE uuid = ?", [$uuid])["coins"] ?? 0); }
 
 	public function onCommand(CommandSender $sender, Command $command, string $label, array $args) : bool{
@@ -331,7 +332,9 @@ final class Main extends PluginBase{
 			$rows=$this->database->all("SELECT id,seller_name,item_name,item_count,price FROM auctions ORDER BY created_at DESC LIMIT 10");$sender->sendMessage("§6Auction House §8• §f/ah sell <price>, /ah buy <id>, /ah cancel <id>");foreach($rows as $r){$sender->sendMessage("§e#{$r['id']} §f{$r['item_count']}x {$r['item_name']} §8• §7{$r['seller_name']} §8• §6{$r['price']} coins");}return true;
 		}
 		if($name === "crate"){
-			if(!$sender instanceof Player){$sender->sendMessage("Use this in game.");return true;}$keys=(int)($this->database->one("SELECT crate_keys FROM players WHERE uuid=?",[$sender->getUniqueId()->toString()])["crate_keys"]??0);if($keys<1){$sender->sendMessage("§cYou need a crate key. Staff can grant one with /keygive.");return true;}$rewards=$this->getConfig()->get("crate-rewards",[250,500,1000,2500]);if(!is_array($rewards)||$rewards===[]){$sender->sendMessage("§cCrate rewards are not configured.");return true;}$this->database->execute("UPDATE players SET crate_keys=crate_keys-1 WHERE uuid=? AND crate_keys>0",[$sender->getUniqueId()->toString()]);$reward=(int)$rewards[array_rand($rewards)];$this->credit($sender,$reward);$sender->sendMessage("§6Crate opened! §aYou won {$reward} coins.");$this->audit($sender->getName(),"crate.open","coins=".$reward);return true;
+			if(!$sender instanceof Player){$sender->sendMessage("Use this in game.");return true;}
+			if(strtolower($args[0] ?? "") !== "open"){$sender->sendForm(new CrateForm($this, $sender));return true;}
+			$keys=$this->crateKeys($sender);if($keys<1){$sender->sendMessage("§cYou need a crate key. Staff can grant one with /keygive.");return true;}$rewards=$this->getConfig()->get("crate-rewards",[250,500,1000,2500]);if(!is_array($rewards)||$rewards===[]){$sender->sendMessage("§cCrate rewards are not configured.");return true;}$this->database->execute("UPDATE players SET crate_keys=crate_keys-1 WHERE uuid=? AND crate_keys>0",[$sender->getUniqueId()->toString()]);$reward=(int)$rewards[array_rand($rewards)];$this->credit($sender,$reward);$sender->sendMessage("§6Crate opened! §aYou won {$reward} coins.");$this->audit($sender->getName(),"crate.open","coins=".$reward);return true;
 		}
 		if($name === "keygive"){
 			$target=isset($args[0])?$this->getServer()->getPlayerExact($args[0]):null;$count=max(1,min(100,(int)($args[1]??1)));if(!$sender->hasPermission("emberfront.staff.moderate")||$target===null){$sender->sendMessage("Usage: /keygive <online player> [count]");return true;}$this->database->execute("UPDATE players SET crate_keys=crate_keys+? WHERE uuid=?",[$count,$target->getUniqueId()->toString()]);$target->sendMessage("§6You received {$count} crate key(s).");$sender->sendMessage("§aGranted {$count} crate key(s).");$this->audit($sender->getName(),"crate.keygive",$target->getName()." x".$count);return true;
