@@ -154,7 +154,14 @@ final class Main extends PluginBase{
 		$reward = (int) floor((int) $this->getConfig()->getNested("economy.kill-reward", 20) * max(1, $multiplier));
 		$this->database->execute("UPDATE players SET kills = kills + 1, streak = streak + 1, best_streak = MAX(best_streak, streak + 1), coins = coins + ?, power = MIN(10, power + 1), mission_kills = mission_kills + 1 WHERE uuid = ?", [$reward, $killer]);
 		$streak = (int) ($this->database->one("SELECT streak FROM players WHERE uuid = ?", [$killer])["streak"] ?? 0);
-		if(in_array($streak, [5, 10, 25], true)){ $this->getServer()->broadcastMessage("§6" . $this->getServer()->getPlayerByUUID($this->uuidFromString($killer))?->getName() . " is on a {$streak} kill streak!"); }
+		$streakRewards = $this->getConfig()->getNested("pvp.killstreak-rewards", [5 => 50, 10 => 150, 25 => 500]);
+		if(is_array($streakRewards) && isset($streakRewards[$streak])){
+			$bonus = max(0, (int) $streakRewards[$streak]);
+			if($bonus > 0){ $this->database->execute("UPDATE players SET coins = coins + ? WHERE uuid = ?", [$bonus, $killer]); }
+			$killerPlayer = $this->getServer()->getPlayerByUUID($this->uuidFromString($killer));
+			if($killerPlayer !== null){ $killerPlayer->sendMessage("§6Kill streak reward: §e{$streak} kills §7(+{$bonus} coins)"); }
+			$this->getServer()->broadcastMessage("§6" . ($killerPlayer?->getName() ?? "A player") . " reached a {$streak} kill streak!");
+		}
 	}
 	public function rewardMobKill(Player $player) : void{ $this->credit($player, (int) $this->getConfig()->getNested("economy.mob-reward", 2)); }
 	public function rewardFarmingDrops(Player $player, array $drops) : void{
