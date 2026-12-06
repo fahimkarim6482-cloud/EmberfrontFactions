@@ -40,7 +40,7 @@ ranks:
   elite: {prefix: "§5[ELITE]", color: "§d", coin-multiplier: 1.2, permissions: []}
   legend: {prefix: "§6[LEGEND]", color: "§6", coin-multiplier: 1.25, permissions: []}
   youtube: {prefix: "§c[YOUTUBE]", color: "§f", coin-multiplier: 1.0, permissions: []}
-  helper: {prefix: "§a[HELPER]", color: "§f", coin-multiplier: 1.0, permissions: ["obbyframe.staff.moderate"]}
-  moderator: {prefix: "§2[MODERATOR]", color: "§f", coin-multiplier: 1.0, permissions: ["obbyframe.staff.moderate"]}
-  admin: {prefix: "§c[ADMIN]", color: "§f", coin-multiplier: 1.0, permissions: ["obbyframe.staff.moderate", "obbyframe.admin.rank", "obbyframe.admin.announce"]}
-  owner: {prefix: "§4[OWNER]", color: "§f", coin-multiplier: 1.0, permissions: ["obbyframe.staff.moderate", "obbyframe.admin.rank", "obbyframe.admin.announce"]}
+  helper: {prefix: "§a[HELPER]", color: "§f", coin-multiplier: 1.0, permissions: ["emberfront.staff.moderate"]}
+  moderator: {prefix: "§2[MODERATOR]", color: "§f", coin-multiplier: 1.0, permissions: ["emberfront.staff.moderate"]}
+  admin: {prefix: "§c[ADMIN]", color: "§f", coin-multiplier: 1.0, permissions: ["emberfront.staff.moderate", "emberfront.admin.rank", "emberfront.admin.announce"]}
+  owner: {prefix: "§4[OWNER]", color: "§f", coin-multiplier: 1.0, permissions: ["emberfront.staff.moderate", "emberfront.admin.rank", "emberfront.admin.announce"]}
