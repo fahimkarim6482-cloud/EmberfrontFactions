@@ -8,39 +8,45 @@ use pocketmine\form\Form;
 use pocketmine\player\Player;
 
 final class MenuForm implements Form{
-	private const COMMANDS = [
-		"/f help",
-		"/daily",
-		"/mission",
-		"/ah",
-		"/stats",
-		"/arena",
-		"/spawn"
-	];
-
 	public function __construct(private Main $plugin){}
 
 	public function jsonSerialize() : array{
 		return [
 			"type" => "form",
 			"title" => "§6§lEMBERFRONT",
-			"content" => "§7Factions SMP\nChoose where you want to go.",
+			"content" => "§7Factions SMP\nChoose a category or quick action.",
 			"buttons" => array_map(static fn(string $label) : array => ["text" => $label], [
-				"Faction commands",
-				"Daily reward",
-				"Daily mission",
-				"Auction House",
-				"My stats",
+				"Faction Hub",
+				"Economy",
+				"Daily Rewards",
 				"PvP arena",
+				"My stats",
 				"Server spawn"
 			])
 		];
 	}
 
 	public function handleResponse(Player $player, $data) : void{
-		if(!is_int($data) || !isset(self::COMMANDS[$data])){
+		if(!is_int($data) || $data < 0 || $data > 5){
 			return;
 		}
-		$this->plugin->getServer()->dispatchCommand($player, substr(self::COMMANDS[$data], 1));
+		$form = match($data){
+			0 => new ActionMenuForm($this->plugin, "§6Faction Hub", "§7Manage your faction and territory.", [
+				"Faction help" => "/f help", "Claim this chunk" => "/f claim", "Unclaim this chunk" => "/f unclaim", "Go to faction home" => "/f home", "Faction leaderboard" => "/f top"
+			]),
+			1 => new ActionMenuForm($this->plugin, "§6Economy", "§7Your coins and the server market.", [
+				"My balance" => "/balance", "Richest players" => "/baltop", "Shop help" => "/shop", "Auction House" => "/ah"
+			]),
+			2 => new ActionMenuForm($this->plugin, "§6Daily Rewards", "§7Claim rewards and check today's mission.", [
+				"Claim daily coins" => "/daily", "View daily mission" => "/mission", "Open a crate" => "/crate"
+			]),
+			default => null
+		};
+		if($form !== null){
+			$player->sendForm($form);
+			return;
+		}
+		$quickCommands = [3 => "/arena", 4 => "/stats", 5 => "/spawn"];
+		$this->plugin->getServer()->dispatchCommand($player, substr($quickCommands[$data], 1));
 	}
 }
