@@ -209,9 +209,10 @@ final class Main extends PluginBase{
 				"accept" => $this->factionService->accept($sender), "leave" => $this->factionService->leave($sender), "kick" => $target ? $this->factionService->kick($sender, $target) : "Player must be online.",
 				"promote" => $target ? $this->factionService->promote($sender, $target) : "Player must be online.", "leader" => $target ? $this->factionService->promote($sender, $target, true) : "Player must be online.",
 				"claim" => $this->factionService->claim($sender), "unclaim" => $this->factionService->unclaim($sender), "unclaimall" => $this->factionService->unclaim($sender, true),
+				"map" => $this->factionService->map($sender),
 				"sethome" => $this->factionService->setHome($sender), "home" => $this->factionService->teleportHome($sender), "disband" => $this->factionService->disband($sender),
 				"ally", "enemy", "neutral" => $this->factionService->relation($sender, $a[0] ?? "", $sub),
-				"top" => $this->factionTop(), "info" => $this->factionInfo($a[0] ?? ""), "help" => "§6/f create|invite|accept|kick|leave|disband|promote|leader|claim|unclaim|sethome|home|chat|ally|enemy|neutral|info|top", default => "Unknown faction command. Use /f help."
+				"top" => $this->factionTop(), "info" => $this->factionInfo($a[0] ?? ""), "help" => "§6/f create|invite|accept|kick|leave|disband|promote|leader|claim|unclaim|unclaimall|sethome|home|map|chat|ally|enemy|neutral|info|top", default => "Unknown faction command. Use /f help."
 			};
 			$sender->sendMessage($message); return true;
 		}

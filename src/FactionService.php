@@ -145,6 +145,45 @@ final class FactionService{
 		return "Chunk claimed. Your faction controls {$count + 1}/{$maxClaims} chunks.";
 	}
 
+	public function map(Player $player) : string{
+		$member = $this->member($player->getUniqueId()->toString());
+		$world = $player->getWorld()->getFolderName();
+		$centerX = $player->getPosition()->getFloorX() >> 4;
+		$centerZ = $player->getPosition()->getFloorZ() >> 4;
+		$ownFaction = $member !== null ? (int) $member["faction_id"] : 0;
+		$claims = [];
+		foreach($this->db->all("SELECT c.chunk_x, c.chunk_z, c.faction_id FROM claims c WHERE c.world = ? AND c.chunk_x BETWEEN ? AND ? AND c.chunk_z BETWEEN ? AND ?", [$world, $centerX - 2, $centerX + 2, $centerZ - 2, $centerZ + 2]) as $claim){
+			$claims[(int) $claim["chunk_x"]][(int) $claim["chunk_z"]] = (int) $claim["faction_id"];
+		}
+		$relations = [];
+		if($ownFaction > 0){
+			foreach($this->db->all("SELECT other_id, relation FROM relations WHERE faction_id = ?", [$ownFaction]) as $relation){
+				$relations[(int) $relation["other_id"]] = (string) $relation["relation"];
+			}
+		}
+		$lines = ["§6Claim map §7(North ↑, you are §eX§7)"];
+		for($z = $centerZ - 2; $z <= $centerZ + 2; ++$z){
+			$line = [];
+			for($x = $centerX - 2; $x <= $centerX + 2; ++$x){
+				if($x === $centerX && $z === $centerZ){
+					$line[] = "§eX";
+					continue;
+				}
+				$factionId = $claims[$x][$z] ?? 0;
+				$line[] = match(true){
+					$factionId === 0 => "§8.",
+					$factionId === $ownFaction && $ownFaction > 0 => "§aY",
+					($relations[$factionId] ?? "") === "ally" => "§bA",
+					($relations[$factionId] ?? "") === "enemy" => "§cE",
+					default => "§7O"
+				};
+			}
+			$lines[] = implode(" ", $line);
+		}
+		$lines[] = "§aY §7Your faction  §bA §7Ally  §cE §7Enemy  §7O §7Other  §8. §7Unclaimed";
+		return implode("\n", $lines);
+	}
+
 	public function unclaim(Player $player, bool $all = false) : string{
 		$member = $this->member($player->getUniqueId()->toString());
 		if($member === null || !$this->canManage($member)){

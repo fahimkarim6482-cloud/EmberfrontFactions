@@ -32,7 +32,7 @@ final class MenuForm implements Form{
 		}
 		$form = match($data){
 			0 => new ActionMenuForm($this->plugin, "§6Faction Hub", "§7Manage your faction and territory.", [
-				"Faction help" => "/f help", "Toggle faction chat" => "/f chat", "Claim this chunk" => "/f claim", "Unclaim this chunk" => "/f unclaim", "Go to faction home" => "/f home", "Faction leaderboard" => "/f top"
+				"Faction help" => "/f help", "Nearby claim map" => "/f map", "Toggle faction chat" => "/f chat", "Claim this chunk" => "/f claim", "Unclaim this chunk" => "/f unclaim", "Go to faction home" => "/f home", "Faction leaderboard" => "/f top"
 			]),
 			1 => new ActionMenuForm($this->plugin, "§6Economy", "§7Your coins and the server market.", [
 				"My balance" => "/balance", "Richest players" => "/baltop", "Top PvP players" => "/killtop", "Season ranking" => "/season top", "Shop help" => "/shop", "Auction House" => "/ah"
