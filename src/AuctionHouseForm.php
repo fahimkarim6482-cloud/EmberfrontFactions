@@ -20,6 +20,7 @@ final class AuctionHouseForm implements Form{
 		if($buttons === []){
 			$buttons[] = ["text" => "§7No listings yet. Try again later."];
 		}
+		$buttons[] = ["text" => "§bMy listings"];
 		$buttons[] = ["text" => "§aRefresh listings"];
 		$buttons[] = ["text" => "§8Close"];
 		return [
@@ -38,8 +39,10 @@ final class AuctionHouseForm implements Form{
 			$this->plugin->getServer()->dispatchCommand($player, "ah buy " . (int) $this->listings[$data]["id"]);
 			return;
 		}
-		$refreshIndex = $this->listings === [] ? 1 : count($this->listings);
-		if($data === $refreshIndex){
+		$myListingsIndex = max(1, count($this->listings));
+		if($data === $myListingsIndex){
+			$this->plugin->getServer()->dispatchCommand($player, "ah own");
+		}elseif($data === $myListingsIndex + 1){
 			$this->plugin->getServer()->dispatchCommand($player, "ah");
 		}
 	}
