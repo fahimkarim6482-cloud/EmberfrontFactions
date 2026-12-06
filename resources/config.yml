@@ -20,6 +20,10 @@ pvp:
   spawn-safe-radius: 12
   knockback-force: 0.42
   vertical-knockback-limit: 0.4
+  killstreak-rewards:
+    5: 50
+    10: 150
+    25: 500
 announcements:
   interval-seconds: 300
   lines:
