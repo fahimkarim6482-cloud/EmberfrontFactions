@@ -20,6 +20,7 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 - Factions: `/f create`, `/f invite`, `/f accept`, `/f kick`, `/f leave`, `/f disband`, `/f promote`, `/f leader`, `/f claim`, `/f unclaim`, `/f unclaimall`, `/f sethome`, `/f home`, `/f ally`, `/f enemy`, `/f neutral`, `/f info`, `/f top`.
 - Travel: `/spawn`, `/setspawn`, `/arena`, `/setarena`.
 - Economy: `/balance`, `/pay`, `/daily`, `/shop`, `/buy bread|iron_ingot|gold_ingot [count]`, `/sell` while holding a supported crop or ingot, `/ah`, `/ah sell <price>`, `/ah buy <id>`, `/ah cancel <id>`, `/baltop`, `/killtop`.
+- Seasons: `/season top`; staff with `emberfront.admin.season` can start a fresh season with `/season reset <new name>`. This resets seasonal PvP stats while keeping lifetime stats.
 - Progress and rewards: `/stats [online-player]`, `/mission`, `/mission claim`, `/crate`.
 - Staff: `/setrank`, `/keygive <online-player> [count]`, `/ban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/kick`, `/freeze`, `/unfreeze`, `/stafflogs [1-20]`, `/announce`.
 - Help: `/menu`, `/f help`.
@@ -29,12 +30,13 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 - Permissions are declared in `plugin.yml`; server operators can assign individual permissions through a permissions plugin.
 - Faction claims protect block breaking, placement, interaction, bucket use, fire spread, and explosion damage. Claims are stored by world and chunk.
 - PvP kill streaks award configurable coin bonuses at 5, 10, and 25 kills; change `pvp.killstreak-rewards` in the config.
+- Season name is configurable under `season.name`; staff can reset seasonal stats with `/season reset <new name>`.
 - Staff actions and faction create/disband events are written to the SQLite audit log. Operators can review recent entries with `/stafflogs`.
 - Configure the sidebar, economy, daily reward, mission target, safe spawn radius, knockback, ranks and announcement text in `resources/config.yml` before first start.
 - Back up `plugin_data/EmberfrontFactions/emberfront.sqlite3` before server upgrades.
 
 ## Current scope
 
-This is a self-contained starting gameplay plugin, not a complete network package. `/menu` uses Bedrock's native form UI, and the sidebar shows player rank, faction, coins, kills, deaths, power and online count. The auction house and crates use text commands. It does not include a maintained anti-cheat, NPC game selectors, seasonal resets, or an arena queue. Use separately maintained plugins that explicitly support your exact PocketMine-MP release for those systems. Rank labels and permissions work here, but this plugin does not include a web store or purchase verification.
+This is a self-contained starting gameplay plugin, not a complete network package. `/menu` uses Bedrock's native form UI, and the sidebar shows player rank, faction, coins, lifetime kills, season kills, deaths, power and online count. The auction house and crates use text commands. Seasonal PvP rankings are included and reset manually by staff. It does not include a maintained anti-cheat, NPC game selectors, or an arena queue. Use separately maintained plugins that explicitly support your exact PocketMine-MP release for those systems. Rank labels and permissions work here, but this plugin does not include a web store or purchase verification.
 
 PocketMine-MP plugins run on the server main thread; this plugin uses SQLite for a small server and is not benchmarked for large networks. Take backups and verify compatibility on a staging server before using it for a live season.

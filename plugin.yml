@@ -43,6 +43,10 @@ commands:
   killtop:
     description: View the top PvP players by kills.
     permission: emberfront.command.economy
+  season:
+    description: View season PvP rankings or start a new season.
+    usage: "/season top|reset <new name>"
+    permission: emberfront.command.season
   shop:
     description: View shop commands.
     permission: emberfront.command.economy
@@ -108,6 +112,9 @@ permissions:
   emberfront.command.daily:
     description: Claim a daily reward.
     default: true
+  emberfront.command.season:
+    description: View the current season leaderboard.
+    default: true
   emberfront.command.menu:
     description: View the server menu.
     default: true
@@ -116,6 +123,9 @@ permissions:
     default: op
   emberfront.admin.rank:
     description: Assign display ranks.
+    default: op
+  emberfront.admin.season:
+    description: Reset season statistics and begin a new season.
     default: op
   emberfront.admin.announce:
     description: Send server announcements.
