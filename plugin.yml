@@ -1,10 +1,10 @@
 name: EmberfrontFactions
-main: ObbyFrame\Starter\Main
-src-namespace-prefix: ObbyFrame\Starter
+main: Emberfront\Factions\Main
+src-namespace-prefix: Emberfront\Factions
 version: 1.0.0
 api: 5.0.0
 load: POSTWORLD
-author: ObbyFrame
+author: Emberfront
 description: Emberfront Factions SMP gameplay and moderation systems for PocketMine-MP 5.
 commands:
   f:
@@ -13,7 +13,7 @@ commands:
     permission: emberfront.command.f
   menu:
     description: Show the server command menu.
-    permission: obbyframe.command.menu
+    permission: emberfront.command.menu
   spawn:
     description: Teleport to the server spawn.
   setspawn:
@@ -33,7 +33,7 @@ commands:
     permission: emberfront.command.economy
   daily:
     description: Claim your daily coin reward.
-    permission: obbyframe.command.daily
+    permission: emberfront.command.daily
   stats:
     description: View player statistics.
     permission: emberfront.command.economy
@@ -60,37 +60,37 @@ commands:
     permission: emberfront.command.economy
   keygive:
     description: Grant crate keys to an online player.
-    permission: obbyframe.staff.moderate
+    permission: emberfront.staff.moderate
   setrank:
     description: Set a player's display rank.
-    permission: obbyframe.admin.rank
+    permission: emberfront.admin.rank
   ban:
     description: Ban a player by name.
-    permission: obbyframe.staff.moderate
+    permission: emberfront.staff.moderate
   unban:
     description: Remove a player ban.
-    permission: obbyframe.staff.moderate
+    permission: emberfront.staff.moderate
   mute:
     description: Mute a player by name.
-    permission: obbyframe.staff.moderate
+    permission: emberfront.staff.moderate
   unmute:
     description: Remove a player mute.
-    permission: obbyframe.staff.moderate
+    permission: emberfront.staff.moderate
   warn:
     description: Record a moderation warning.
-    permission: obbyframe.staff.moderate
+    permission: emberfront.staff.moderate
   kick:
     description: Kick an online player.
-    permission: obbyframe.staff.moderate
+    permission: emberfront.staff.moderate
   freeze:
     description: Freeze an online player.
-    permission: obbyframe.staff.moderate
+    permission: emberfront.staff.moderate
   unfreeze:
     description: Unfreeze an online player.
-    permission: obbyframe.staff.moderate
+    permission: emberfront.staff.moderate
   announce:
     description: Send a server announcement.
-    permission: obbyframe.admin.announce
+    permission: emberfront.admin.announce
 permissions:
   emberfront.command.f:
     description: Use faction commands.
@@ -98,18 +98,18 @@ permissions:
   emberfront.command.economy:
     description: Use economy, stats and mission commands.
     default: true
-  obbyframe.command.daily:
+  emberfront.command.daily:
     description: Claim a daily reward.
     default: true
-  obbyframe.command.menu:
+  emberfront.command.menu:
     description: View the server menu.
     default: true
-  obbyframe.staff.moderate:
+  emberfront.staff.moderate:
     description: Use moderation commands.
     default: op
-  obbyframe.admin.rank:
+  emberfront.admin.rank:
     description: Assign display ranks.
     default: op
-  obbyframe.admin.announce:
+  emberfront.admin.announce:
     description: Send server announcements.
     default: op
