@@ -19,7 +19,7 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 
 - Factions: `/f create [name]` (opens a Bedrock form when the name is omitted), `/f invite [online-player]` (opens a player picker when omitted), `/f accept`, `/f kick`, `/f leave`, `/f disband`, `/f promote`, `/f leader`, `/f claim`, `/f unclaim`, `/f unclaimall`, `/f sethome`, `/f home`, `/f map` (show nearby claims), `/f chat` (toggle faction-only chat), `/f ally`, `/f enemy`, `/f neutral`, `/f info [faction]` (shows your own faction when omitted), `/f top`.
 - Travel: `/spawn`, `/setspawn`, `/arena` (Bedrock arena info and enter form), `/setarena`.
-- Economy and profile: `/balance`, `/pay`, `/daily`, `/shop` (Bedrock buy and sell menu), `/buy bread|iron_ingot|gold_ingot [count]`, `/sell` while holding a supported crop or ingot, `/ah` (Bedrock browse and buy form, including a My Listings button), `/ah own` (view and cancel your listings in a Bedrock form), `/ah sell [price]` (opens a Bedrock price form when omitted), `/ah buy <id>`, `/ah cancel <id>`, `/baltop`, `/killtop`, `/stats` (Bedrock player profile), `/stats <online-player>`.
+- Economy and profile: `/balance`, `/pay`, `/daily`, `/shop` (Bedrock buy and sell menu), `/buy bread|iron_ingot|gold_ingot [count]`, `/sell` while holding a supported crop or ingot, `/ah` (Bedrock browse and buy form, including a My Listings button), `/ah own` (view and cancel your listings in a Bedrock form), `/ah sell [price]` (opens a Bedrock price form when omitted), `/ah buy <id>`, `/ah cancel <id>`, `/baltop`, `/killtop`, `/stats` (Bedrock player profile with rank coin bonus), `/stats <online-player>`.
 - Seasons: `/season top`; staff with `emberfront.admin.season` can start a fresh season with `/season reset <new name>`. This resets seasonal PvP stats while keeping lifetime stats.
 - Progress and rewards: `/mission` opens the Bedrock mission progress and claim form, `/mission claim` claims by command, `/crate`.
 - Staff: `/setrank`, `/keygive <online-player> [count]`, `/ban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/kick`, `/freeze`, `/unfreeze`, `/stafflogs [1-20]`, `/announce`.
@@ -32,7 +32,7 @@ A Bedrock focused Factions SMP plugin for PocketMine-MP 5. It adds persistent fa
 - PvP kill streaks award configurable coin bonuses at 5, 10, and 25 kills; change `pvp.killstreak-rewards` in the config.
 - Season name is configurable under `season.name`; staff can reset seasonal stats with `/season reset <new name>`.
 - Staff actions and faction create/disband events are written to the SQLite audit log. Operators can review recent entries with `/stafflogs`.
-- Configure the sidebar, economy, daily reward, mission target, safe spawn radius, knockback, rank prefixes/colors/coin multipliers/permissions and announcement text in `resources/config.yml` before first start. Configured rank coin multipliers apply to coin rewards credited by this plugin (daily, mission, PvP, crate and other plugin rewards).
+- Configure the sidebar, economy, daily reward, mission target, safe spawn radius, knockback, rank prefixes/colors/coin multipliers/permissions and announcement text in `resources/config.yml` before first start. Configured rank coin multipliers apply to this plugin's daily, mission, PvP, crate, mob, farming and Auction House seller rewards.
 - Back up `plugin_data/EmberfrontFactions/emberfront.sqlite3` before server upgrades.
 
 ## Current scope
