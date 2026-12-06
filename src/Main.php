@@ -141,7 +141,10 @@ final class Main extends PluginBase{
 		$spawn = $this->getConfig()->get("spawn", null);
 		if(!is_array($spawn) || ($spawn["world"] ?? "") !== $player->getWorld()->getFolderName()){ return true; }
 		$radius = max(0, (int) $this->getConfig()->getNested("pvp.spawn-safe-radius", 0));
-		return $player->getPosition()->distanceSquared(new Position((float) $spawn["x"], (float) $spawn["y"], (float) $spawn["z"], $player->getWorld())) >= $radius * $radius;
+		$position = $player->getPosition();
+		$dx = $position->x - (float) $spawn["x"];
+		$dz = $position->z - (float) $spawn["z"];
+		return ($dx * $dx) + ($dz * $dz) >= $radius * $radius;
 	}
 	public function canEditAt(Player $player, Position $position) : bool{
 		$owner = $this->factionService->claimOwner($position->getWorld()->getFolderName(), $position->getFloorX(), $position->getFloorZ());
