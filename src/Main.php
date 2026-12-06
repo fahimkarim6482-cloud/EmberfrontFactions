@@ -202,6 +202,7 @@ final class Main extends PluginBase{
 		if($name === "f"){
 			if(!$sender instanceof Player){ $sender->sendMessage("Use this command in game."); return true; }
 			$sub = strtolower($args[0] ?? "help"); $a = array_slice($args, 1);
+			if($sub === "create" && !isset($a[0])){ $sender->sendForm(new FactionCreateForm()); return true; }
 			$target = isset($a[0]) ? $this->getServer()->getPlayerExact($a[0]) : null;
 			$message = match($sub){
 				"create" => $this->factionService->create($sender, $a[0] ?? ""), "invite" => $target ? $this->factionService->invite($sender, $target) : "Player must be online.",
@@ -212,7 +213,7 @@ final class Main extends PluginBase{
 				"map" => $this->factionService->map($sender),
 				"sethome" => $this->factionService->setHome($sender), "home" => $this->factionService->teleportHome($sender), "disband" => $this->factionService->disband($sender),
 				"ally", "enemy", "neutral" => $this->factionService->relation($sender, $a[0] ?? "", $sub),
-				"top" => $this->factionTop(), "info" => $this->factionInfo($a[0] ?? ""), "help" => "§6/f create|invite|accept|kick|leave|disband|promote|leader|claim|unclaim|unclaimall|sethome|home|map|chat|ally|enemy|neutral|info|top", default => "Unknown faction command. Use /f help."
+				"top" => $this->factionTop(), "info" => $this->factionInfo($a[0] ?? "", $sender), "help" => "§6/f create|invite|accept|kick|leave|disband|promote|leader|claim|unclaim|unclaimall|sethome|home|map|chat|ally|enemy|neutral|info|top", default => "Unknown faction command. Use /f help."
 			};
 			$sender->sendMessage($message); return true;
 		}
@@ -361,5 +362,5 @@ final class Main extends PluginBase{
 	}
 
 	private function factionTop() : string{ $rows=$this->factionService->top();if($rows===[]){return "No factions yet.";}$out="§6Faction Top";foreach($rows as $i=>$r){$out.="\n§e".($i+1).". §f{$r['name']} §8• §7Power {$r['power']} §8• §7Land {$r['land']}";}return $out; }
-	private function factionInfo(string $name) : string{ $r=$this->factionService->info($name);if($r===null){return "Faction not found.";}$members=array_map(static fn(array $m):string=>$m["name"]." (".$m["rank"].")",$r["members"]);return "§6Faction {$r['name']} §8• §7Power {$r['power']} §8• §7Land {$r['land']}\n§7Members: ".implode(", ",$members); }
+	private function factionInfo(string $name, ?Player $viewer = null) : string{ if($name === "" && $viewer !== null){ $member = $this->factionService->member($viewer->getUniqueId()->toString()); $name = (string) ($member["faction_name"] ?? ""); } if($name === ""){return "You are not in a faction. Use /f create <name> or /f info <faction>.";} $r=$this->factionService->info($name);if($r===null){return "Faction not found.";}$members=array_map(static fn(array $m):string=>$m["name"]." (".$m["rank"].")",$r["members"]);return "§6Faction {$r['name']} §8• §7Power {$r['power']} §8• §7Land {$r['land']}\n§7Members: ".implode(", ",$members); }
 }
